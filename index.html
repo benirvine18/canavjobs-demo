@@ -198,6 +198,37 @@
     .email-mock { background: #ffffff; color: var(--ink); border-radius: 3px; padding: 20px; max-width: 560px; margin: 0 auto; border: 1px solid var(--rule); }
     .email-btn { display: inline-block; padding: 9px 14px; border-radius: 3px; font-weight: 700; border: none; cursor: pointer; margin-right: 6px; margin-top: 6px; }
     .disclaimer { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 12px; }
+
+    /* Start Screen ("What are you looking for?") */
+    .start-hero { padding: 14px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+    .start-hero h2 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; }
+    .start-hero p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .start-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 13px; }
+    .start-tile {
+      background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--ink);
+      border-radius: 3px; padding: 15px 17px; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    }
+    .start-tile.selected { border-top-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+    .start-tile .code { font-family: var(--mono); font-size: 0.7rem; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: 0.06em; }
+    .start-tile h3 { margin: 2px 0 0; font-size: 1.05rem; font-weight: 800; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 9px; border-radius: 2px; border: 1px solid #c5c0b4; background: var(--paper2);
+      font-size: 0.77rem; font-weight: 600; color: var(--ink); cursor: pointer;
+    }
+    .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--rule); margin-top: auto; flex-wrap: wrap; }
+    .role-lbl { font-family: var(--mono); font-size: 0.69rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .seg { display: inline-flex; border: 1px solid #bfb9ac; border-radius: 2px; overflow: hidden; }
+    .seg button { padding: 4px 9px; font-size: 0.74rem; font-weight: 700; background: #fff; color: var(--muted); border: none; border-right: 1px solid #bfb9ac; cursor: pointer; }
+    .seg button:last-child { border-right: none; }
+    .seg button.on { background: var(--red); color: #fff; }
+    .start-cta {
+      margin-top: 14px; padding: 13px 16px; background: var(--paper); border: 1px solid var(--ink);
+      border-left: 4px solid var(--red); border-radius: 3px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .start-cta .summary { font-family: var(--mono); font-size: 0.81rem; }
   </style>
 </head>
 <body>
@@ -217,14 +248,33 @@
     </header>
 
     <nav class="nav">
-      <button class="active" data-view="matcher">1. Eligibility Matcher &amp; Directory</button>
-      <button data-view="roadtrip">2. Road-Trip Cart &amp; Maps Checkout (<span id="tabCartCount">3</span>)</button>
-      <button data-view="compare">3. Operator &amp; FTU Compare (<span id="cmpCount">2</span>)</button>
-      <button data-view="cp">4. Chief Pilot 1-Click Check-In</button>
+      <button class="active" data-view="start">Start</button>
+      <button data-view="matcher">Directory &amp; Matcher</button>
+      <button data-view="roadtrip">Road-Trip Cart (<span id="tabCartCount">3</span>)</button>
+      <button data-view="compare">Compare (<span id="cmpCount">2</span>)</button>
+      <button data-view="cp">Chief Pilot Check-In</button>
     </nav>
 
+    <!-- VIEW 0: START SCREEN ("WHAT ARE YOU LOOKING FOR?") -->
+    <section id="view-start" class="view active">
+      <div class="start-hero">
+        <div>
+          <h2>What are you looking for?</h2>
+          <p>Choose your training path or operation type — we'll route you straight into matching Canadian operators.</p>
+        </div>
+        <button class="btn" id="btnBrowseAll">Browse All Listed Operators →</button>
+      </div>
+
+      <div class="start-grid" id="startGrid"></div>
+
+      <div class="start-cta">
+        <div class="summary" id="startSummary">SELECTED: All Listed Operators</div>
+        <button class="btn-ok" id="btnLaunchFilter">Show Matching Operators →</button>
+      </div>
+    </section>
+
     <!-- VIEW 1: ELIGIBILITY MATCHER & DIRECTORY -->
-    <section id="view-matcher" class="view active">
+    <section id="view-matcher" class="view">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <strong>Your Pilot Profile (Instant Eligibility Filter)</strong>
@@ -817,5 +867,115 @@
     renderCart();
     renderCompare();
   </script>
+
+<script>
+(function(){
+  const START_CATS = [
+    {
+      id: '406', code: 'CARs 406 · Training', title: 'Flight School (FTU)', sub: 'Compare hourly rates, fleets & instructor hiring',
+      chips: ['Any','PPL','CPL','Multi','IFR','Instructor','Float / Seaplane','Night / Tailwheel'],
+      roles: ['Looking to Train', 'Instructor Jobs'], roleLabel: 'Goal'
+    },
+    {
+      id: '703', code: 'CARs 703 · Air Taxi', title: '703 Operators', sub: '≤ 9 pax · single & multi-engine',
+      chips: ['Any','Medevac','Charter','Float / Bush','Cargo / Courier','Scheduled','Sightseeing'],
+      roles: ['Any','Direct CA','FO','Ramp-to-Flight'], roleLabel: 'Seat / Entry'
+    },
+    {
+      id: '704', code: 'CARs 704 · Commuter', title: '704 Operators', sub: '10–19 pax · turboprop / multi-engine',
+      chips: ['Any','Medevac','Charter','Scheduled','Cargo','FIFO / Mining'],
+      roles: ['Any','Direct CA','FO'], roleLabel: 'Seat / Entry'
+    },
+    {
+      id: '705', code: 'CARs 705 · Airline', title: '705 Operators', sub: '20+ pax · regional, mainline & cargo',
+      chips: ['Any','Regional','Mainline','Low-Cost','Cargo','Charter / ACMI'],
+      roles: ['Any','Direct CA','FO'], roleLabel: 'Seat / Entry'
+    },
+    {
+      id: '702', code: 'CARs 702 · Aerial Work', title: '702 Specialty Ops', sub: 'Low-time & seasonal time-builders',
+      chips: ['Any','Fire / Birddog','Survey / LiDAR','Ag / Spray','Pipeline / Patrol','Skydive','Banner / Photo'],
+      roles: ['Any','Direct PIC','FO'], roleLabel: 'Seat / Entry'
+    }
+  ];
+
+  let selCat = '703';
+  const selChip = { '406':'Any', '703':'Medevac', '704':'Any', '705':'Any', '702':'Any' };
+  const selRole = { '406':'Looking to Train', '703':'FO', '704':'Any', '705':'Any', '702':'Any' };
+
+  function renderStart(){
+    const grid = document.getElementById('startGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    START_CATS.forEach(c => {
+      const tile = document.createElement('div');
+      tile.className = 'start-tile' + (selCat === c.id ? ' selected' : '');
+      tile.onclick = (e) => {
+        if (e.target.closest('button')) return;
+        selCat = c.id; renderStart();
+      };
+      tile.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+          <div><div class="code">${c.code}</div><h3>${c.title}</h3></div>
+          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);">${c.sub}</span>
+        </div>
+        <div class="chip-wrap">
+          ${c.chips.map(ch => `<button type="button" class="chip ${selChip[c.id]===ch?'on':''}" data-cat="${c.id}" data-chip="${ch}">${ch}</button>`).join('')}
+        </div>
+        <div class="role-row">
+          <span class="role-lbl">${c.roleLabel}</span>
+          <div class="seg">
+            ${c.roles.map(r => `<button type="button" class="${selRole[c.id]===r?'on':''}" data-cat="${c.id}" data-role="${r}">${r}</button>`).join('')}
+          </div>
+        </div>`;
+      grid.appendChild(tile);
+    });
+
+    grid.querySelectorAll('button[data-chip]').forEach(b => {
+      b.onclick = () => { selCat = b.dataset.cat; selChip[selCat] = b.dataset.chip; renderStart(); };
+    });
+    grid.querySelectorAll('button[data-role]').forEach(b => {
+      b.onclick = () => { selCat = b.dataset.cat; selRole[selCat] = b.dataset.role; renderStart(); };
+    });
+
+    const cur = START_CATS.find(x => x.id === selCat);
+    const sum = document.getElementById('startSummary');
+    if (sum && cur) {
+      sum.innerHTML = `SELECTED: <strong>${cur.title}</strong> · <strong>${selChip[cur.id]}</strong> · <strong>${selRole[cur.id]}</strong>`;
+    }
+  }
+
+  function applyToDirectory(showAll){
+    const fSub = document.getElementById('fSubpart');
+    const fSearch = document.getElementById('fSearch');
+    if (showAll) {
+      if (fSub) fSub.value = 'ALL';
+      if (fSearch) fSearch.value = '';
+      history.replaceState(null, '', '#all');
+    } else {
+      if (fSub) {
+        const hasOpt = [...fSub.options].some(o => o.value === selCat);
+        fSub.value = hasOpt ? selCat : 'ALL';
+      }
+      if (fSearch) {
+        const ch = selChip[selCat];
+        fSearch.value = (ch && ch !== 'Any') ? ch.split('/')[0].trim() : '';
+      }
+      const slug = `${selCat}/${(selChip[selCat]||'any').toLowerCase().replace(/[^a-z0-9]+/g,'-')}/${(selRole[selCat]||'any').toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;
+      history.replaceState(null, '', '#' + slug);
+    }
+    if (fSub) fSub.dispatchEvent(new Event('change'));
+    if (fSearch) fSearch.dispatchEvent(new Event('input'));
+    const dirBtn = document.querySelector('.nav button[data-view="matcher"]');
+    if (dirBtn) dirBtn.click();
+  }
+
+  const btnAll = document.getElementById('btnBrowseAll');
+  const btnGo  = document.getElementById('btnLaunchFilter');
+  if (btnAll) btnAll.onclick = () => applyToDirectory(true);
+  if (btnGo)  btnGo.onclick  = () => applyToDirectory(false);
+
+  renderStart();
+})();
+</script>
 </body>
 </html>
