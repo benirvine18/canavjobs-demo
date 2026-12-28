@@ -195,6 +195,20 @@
       .shell { max-width: 100%; padding: 0; }
       .spec-sheet { border: 1px solid #000; box-shadow: none; }
     }
+  
+    /* Fixed-Wing vs Rotorcraft Mode Switcher */
+    .wing-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--paper); border: 1px solid var(--ink); border-left: 4px solid var(--navy);
+      border-radius: 3px; padding: 10px 14px; margin-bottom: 14px;
+    }
+    .wing-seg { display: inline-flex; border: 1px solid var(--ink); border-radius: 3px; overflow: hidden; }
+    .wing-seg button {
+      background: var(--paper); color: var(--ink); border: none; border-right: 1px solid var(--ink);
+      padding: 7px 14px; font-weight: 800; font-size: 0.8rem; cursor: pointer; font-family: var(--mono);
+    }
+    .wing-seg button:last-child { border-right: none; }
+    .wing-seg button.on { background: var(--ink); color: #fff; }
   </style>
 </head>
 <body>
@@ -232,6 +246,17 @@
         <p>Live Transport Canada CCAR commercial registry — pick a training path or operation subpart to filter matching Canadian operators.</p>
       </div>
       <button class="btn" id="btnBrowseAll">Browse All <span id="allCountBtn">1,084</span> Operators →</button>
+    </div>
+    <div class="wing-bar">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;">Aircraft Category (Official TC CCAR)</div>
+        <div style="font-size:0.83rem;color:var(--muted);">Separate Fixed-Wing and Rotorcraft operators across the Start Screen, Directory &amp; Eligibility Matcher.</div>
+      </div>
+      <div class="wing-seg" id="startWingSeg">
+        <button type="button" class="on" data-wing="FIXED">✈ Fixed-Wing (<span id="cntFixed">…</span>)</button>
+        <button type="button" data-wing="ROTOR">🚁 Rotorcraft (<span id="cntRotor">…</span>)</button>
+        <button type="button" data-wing="ALL">All (<span id="cntAllWing">…</span>)</button>
+      </div>
     </div>
     <div class="start-grid" id="startGrid"></div>
     <div class="start-cta">
@@ -296,6 +321,14 @@
             <option value="NT">Northwest Territories (NT)</option>
             <option value="YT">Yukon (YT)</option>
             <option value="NU">Nunavut (NU)</option>
+          </select>
+        </label>
+        <label class="field">Aircraft Category
+          <select id="fWing">
+            <option value="FIXED">Fixed-Wing (Aeroplane)</option>
+            <option value="ROTOR">Rotorcraft (Helicopter)</option>
+            <option value="BOTH">Mixed Fleet Only (Both)</option>
+            <option value="ALL">All Categories</option>
           </select>
         </label>
         <label class="field">CARs Subpart (CCAR Inferred)
@@ -598,13 +631,56 @@ const START_CATS = [
   { id:'702', code:'CARs 702 · Aerial Work', title:'702 Specialty Ops', sub:'Fire, survey/patrol, ag/spray & heli-utility',
     chips:['Any','Fire / Tanker','Survey / Patrol','Ag / Spray','Heli-Utility','Charter'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' }
 ];
+let selWing = 'FIXED';
 let selCat = '703';
+
+function getWingClass(o){
+  const rawCats = Array.isArray(o.categories) ? o.categories : (o.categories && typeof o.categories === 'object' ? Object.keys(o.categories) : []);
+  const cats = rawCats.map(x => String(x).toLowerCase());
+  const hasFW = cats.some(c => c.includes('aeroplane'));
+  const hasRot = cats.some(c => c.includes('helicopter') || c.includes('gyroplane'));
+  if (hasFW && hasRot) return 'BOTH';
+  if (hasRot) return 'ROTOR';
+  if (hasFW) return 'FIXED';
+  return 'OTHER';
+}
+function getWingBadge(o){
+  const w = getWingClass(o);
+  if (w === 'BOTH') return '<span class="badge navy">Fixed-Wing + Rotor</span>';
+  if (w === 'ROTOR') return '<span class="badge warn">Rotorcraft</span>';
+  if (w === 'FIXED') return '<span class="badge accent">Fixed-Wing</span>';
+  const firstCat = Array.isArray(o.categories) ? o.categories[0] : (o.categories && typeof o.categories === 'object' ? Object.keys(o.categories)[0] : 'Other');
+  return '<span class="badge muted">' + (firstCat || 'Other') + '</span>';
+}
+function matchesWing(o, mode){
+  if (mode === 'ALL') return true;
+  const w = getWingClass(o);
+  if (mode === 'FIXED') return w === 'FIXED' || w === 'BOTH';
+  if (mode === 'ROTOR') return w === 'ROTOR' || w === 'BOTH';
+  if (mode === 'BOTH') return w === 'BOTH';
+  return true;
+}
 const selChip = { '406':'Any', '703':'Any', '704':'Any', '705':'Any', '702':'Any' };
 const selRole = { '406':'Any', '703':'Any', '704':'Any', '705':'Any', '702':'Any' };
 
 function renderStart(){
+  const fwN = OPERATORS.filter(o => matchesWing(o, 'FIXED')).length;
+  const rotN = OPERATORS.filter(o => matchesWing(o, 'ROTOR')).length;
+  if ($('cntFixed')) $('cntFixed').textContent = fwN;
+  if ($('cntRotor')) $('cntRotor').textContent = rotN;
+  if ($('cntAllWing')) $('cntAllWing').textContent = OPERATORS.length;
+  document.querySelectorAll('#startWingSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.wing === selWing);
+    b.onclick = () => {
+      selWing = b.dataset.wing;
+      if ($('fWing')) $('fWing').value = selWing;
+      renderStart();
+      applyFilters();
+    };
+  });
+
   const counts = {};
-  OPERATORS.forEach(o => { counts[o.subpart] = (counts[o.subpart]||0)+1; });
+  OPERATORS.filter(o => matchesWing(o, selWing)).forEach(o => { counts[o.subpart] = (counts[o.subpart]||0)+1; });
   const grid = $('startGrid');
   grid.innerHTML = '';
   START_CATS.forEach(c => {
@@ -626,14 +702,17 @@ function renderStart(){
   grid.querySelectorAll('button[data-chip]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; selChip[selCat] = b.dataset.chip; renderStart(); });
   grid.querySelectorAll('button[data-role]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; selRole[selCat] = b.dataset.role; renderStart(); });
   const cur = START_CATS.find(x => x.id === selCat);
-  $('startSummary').innerHTML = `SELECTED: <strong>${cur.title}</strong> (${counts[cur.id]||0} TC ops) · <strong>${selChip[cur.id]}</strong> · <strong>${selRole[cur.id]}</strong>`;
+  const wingLbl = selWing === 'FIXED' ? 'Fixed-Wing' : (selWing === 'ROTOR' ? 'Rotorcraft' : 'All Categories');
+  $('startSummary').innerHTML = `SELECTED: <strong>${wingLbl}</strong> · <strong>${cur.title}</strong> (${counts[cur.id]||0} TC ops) · <strong>${selChip[cur.id]}</strong> · <strong>${selRole[cur.id]}</strong>`;
 }
 
 function goDirectory(showAll){
   if (showAll){
+    $('fWing').value = selWing;
     $('fSubpart').value = 'ALL'; $('fSearch').value = ''; $('fProv').value = 'ALL'; $('fGrowth').value = 'ALL';
     $('fMission').value = 'ALL'; $('fSeat').value = 'ALL';
   } else {
+    $('fWing').value = selWing;
     $('fSubpart').value = selCat;
     $('fSearch').value = '';
     $('fProv').value = 'ALL'; $('fGrowth').value = 'ALL';
@@ -653,6 +732,7 @@ function getStatus(op){ return STATUS_OVERRIDES[op.id] || op.status || 'Unverifi
 
 function applyFilters(){
   const q = ($('fSearch').value || '').trim().toLowerCase();
+  const wing = $('fWing') ? $('fWing').value : 'FIXED';
   const prov = $('fProv').value;
   const sub = $('fSubpart').value;
   const mission = $('fMission').value;
@@ -661,6 +741,7 @@ function applyFilters(){
   const sort = $('fSort').value;
 
   FILTERED = OPERATORS.filter(o => {
+    if (!matchesWing(o, wing)) return false;
     if (prov !== 'ALL' && o.prov !== prov) return false;
     if (sub !== 'ALL' && o.subpart !== sub) return false;
     if (gr === 'GROWING' && !(o.recent90dAdds > 0)) return false;
@@ -702,9 +783,9 @@ function applyFilters(){
     });
   }
 
-  // Update sidebar & header live eligibility counters
+  // Update sidebar & header live eligibility counters (scoped to active Fixed-Wing / Rotorcraft mode)
   let eligN = 0, closeN = 0;
-  OPERATORS.forEach(o => {
+  OPERATORS.filter(o => matchesWing(o, wing)).forEach(o => {
     const e = getEligibility(o);
     if (e.tier === 0) eligN++;
     else if (e.tier === 1 && e.cls === 'warn') closeN++;
@@ -760,6 +841,7 @@ function renderCards(){
         <span class="badge ${stClass}">${st}</span>
       </div>
       <div class="pill-row">
+        ${getWingBadge(o)}
         <span class="badge ${getEligibility(o).cls}">${getEligibility(o).label}</span>
         ${o.recent90dAdds > 0 ? `<span class="badge ok">+${o.recent90dAdds} AC (90d)</span>` : ''}
         ${[...(o.missionTypes||[]), ...(o.ftuPrograms||[]), ...(o.tags||[])].filter((v,i,a)=>a.indexOf(v)===i).slice(0,2).map(t => `<span class="badge accent">${t}</span>`).join('')}
@@ -788,7 +870,7 @@ function renderCards(){
 }
 
 $('btnLoadMore').onclick = () => { PAGE_LIMIT += 48; renderCards(); };
-['fSearch','fProv','fSubpart','fMission','fSeat','fGrowth','fSort'].forEach(id => {
+['fSearch','fWing','fProv','fSubpart','fMission','fSeat','fGrowth','fSort'].forEach(id => {
   $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => { PAGE_LIMIT = 36; applyFilters(); });
 });
 
@@ -844,6 +926,7 @@ function renderFlightSchoolProfile(o, st, stClass, valOr, engines, gMap, aMap){
       <div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
           <span style="font-family:var(--mono);font-size:0.72rem;color:var(--navy);font-weight:800;">CARs 406 · FLIGHT TRAINING UNIT (FTU)</span>
+          ${getWingBadge(o)}
           <span class="badge ${stClass}">Instructors: ${st}</span>
           <span class="badge muted">Verified: ${o.lastVerified || 'Unverified'}</span>
         </div>
