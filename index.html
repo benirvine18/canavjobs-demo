@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CanAvJobs — Sample App Prototype (Canadian Aviation Job Finder &amp; FTU Compare)</title>
+  <style>
+    :root {
+      --bg: #080f1e; --panel: #0f1a2e; --panel2: #16233b; --border: #253654;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; background: var(--bg); color: var(--text); }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 16px 48px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-mark { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: grid; place-items: center; font-weight: 900; color: #04101f; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    .sub { font-size: 0.8rem; color: var(--muted); }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    .nav button { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; border-radius: 9px; font-weight: 600; cursor: pointer; }
+    .nav button.active { background: var(--accent); color: #04101f; border-color: var(--accent); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 16px; margin-bottom: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); }
+    input, select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.9rem; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid var(--border); }
+    .badge.ok { background: rgba(34,197,94,0.14); color: #4ade80; border-color: rgba(34,197,94,0.4); }
+    .badge.warn { background: rgba(245,158,11,0.14); color: #fbbf24; border-color: rgba(245,158,11,0.4); }
+    .badge.muted { background: rgba(148,163,184,0.12); color: #94a3b8; }
+    .badge.accent { background: rgba(56,189,248,0.14); color: #38bdf8; border-color: rgba(56,189,248,0.4); }
+    .op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+    .op-card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 15px; display: flex; flex-direction: column; gap: 9px; transition: border-color .15s; }
+    .op-card:hover { border-color: var(--accent); }
+    .op-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .op-name { font-weight: 800; font-size: 1.02rem; }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--panel2); border-radius: 9px; padding: 8px; text-align: center; }
+    .stats .v { font-weight: 800; font-size: 0.92rem; }
+    .stats .k { font-size: 0.7rem; color: var(--muted); }
+    .btn { background: var(--accent); color: #04101f; border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 0.84rem; }
+    .btn-ghost { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: 0.84rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2,6,23,0.75); display: none; place-items: center; padding: 16px; z-index: 40; }
+    .modal-bg.open { display: grid; }
+    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; max-width: 620px; width: 100%; padding: 20px; max-height: 88vh; overflow: auto; }
+    .email-mock { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 20px; max-width: 560px; margin: 0 auto; border: 1px solid #cbd5e1; }
+    .email-btn { display: inline-block; padding: 9px 14px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer; margin-right: 6px; margin-top: 6px; }
+    .disclaimer { font-size: 0.78rem; color: var(--muted); margin-top: 22px; border-top: 1px solid var(--border); padding-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="logo">
+        <div class="logo-mark">CA</div>
+        <div>
+          <h1>CanAvJobs — Interactive Sample App</h1>
+          <div class="sub">AvCanada-style Canadian directory + Pilot Career Centre fleet filters + Eligibility Matcher &amp; Chief Pilot Live Status</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><a href="./concepts/index.html" class="btn-ghost" style="text-decoration:none;">3 Website Concepts →</a><span class="badge accent">Sample Data · Prototype</span></div>
+    </header>
+
+    <nav class="nav">
+      <button class="active" data-view="matcher">1. Eligibility Matcher &amp; Directory</button>
+      <button data-view="compare">2. Side-by-Side Compare (<span id="cmpCount">2</span>)</button>
+      <button data-view="ftu">3. Flight School (406 FTU) Compare</button>
+      <button data-view="cp">4. Chief Pilot 1-Click Check-In Loop</button>
+    </nav>
+
+    <!-- VIEW 1: ELIGIBILITY MATCHER & OPERATOR DIRECTORY -->
+    <section id="view-matcher" class="view active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <strong>Your Pilot Profile (Instant Eligibility Filter)</strong>
+          <span id="matchSummary" class="badge ok">—</span>
+        </div>
+        <div class="grid-4">
+          <label class="field">Total Time (hrs)
+            <input id="fHours" type="number" value="650" step="50" min="0" />
+          </label>
+          <label class="field">Licence Level
+            <select id="fLicence">
+              <option value="CPL">CPL (Multi-IFR)</option>
+              <option value="IATRA" selected>CPL + IATRA</option>
+              <option value="ATPL">ATPL</option>
+              <option value="PPL">Student / PPL (FTU)</option>
+            </select>
+          </label>
+          <label class="field">Region / Province
+            <select id="fProv">
+              <option value="ALL">All Canada</option>
+              <option value="ON">Ontario</option>
+              <option value="QC">Quebec</option>
+              <option value="MB">Manitoba / NW ON</option>
+              <option value="AB">Alberta / NWT</option>
+              <option value="BC">British Columbia</option>
+              <option value="ATL">Atlantic Canada</option>
+            </select>
+          </label>
+          <label class="field">Operation Subpart
+            <select id="fSubpart">
+              <option value="ALL">All Subparts (702–705)</option>
+              <option value="703">CARs 703 Air Taxi</option>
+              <option value="704">CARs 704 Commuter</option>
+              <option value="705">CARs 705 Airline</option>
+              <option value="Medevac">Medevac</option>
+            </select>
+          </label>
+          <label class="field">Hiring Status
+            <select id="fStatus">
+              <option value="ALL">All Statuses</option>
+              <option value="HIRING">Hiring Now</option>
+              <option value="POOLING">Accepting Resumes / Pool</option>
+              <option value="CLOSED">Not Hiring</option>
+            </select>
+          </label>
+          <label class="field">Search Operator / Fleet / Base
+            <input id="fSearch" type="text" placeholder="e.g. PC-12, King Air, YUL, Dash 8" />
+          </label>
+        </div>
+      </div>
+
+      <div id="opGrid" class="op-grid"></div>
+    </section>
+
+    <!-- VIEW 2: STRUCTURED SIDE-BY-SIDE COMPANY COMPARE -->
+    <section id="view-compare" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <strong>Structured Numeric Operator Comparison (Levels.fyi-style)</strong>
+            <div class="sub">Zero anonymous rants · Numeric verified/quorum fields only (n ≥ 3) for Canadian libel safety</div>
+          </div>
+          <span class="badge ok">Libel-Safe Structured Schema</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="compareTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FTU (SUBPART 406) FLIGHT SCHOOL COMPARE -->
+    <section id="view-ftu" class="view">
+      <div class="card">
+        <strong>Canadian Flight Training Units (CARs 406) — Side-by-Side Comparison</strong>
+        <div class="sub" style="margin-bottom:12px;">Structured hourly dual/solo rates, fleet size, simulator availability, and instructor-to-student ratios (example data)</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Flight School (Example)</th><th>Base</th><th>C172 Dual</th><th>Multi-IFR Dual</th><th>Fleet Size</th><th>Redbird / FTD</th><th>Est. 0→CPL</th><th>Instructor Hire Path</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Great Lakes Flight Centre</strong></td><td>CYKF (ON)</td><td>$285/hr</td><td>$460/hr</td><td>16 aircraft</td><td>Yes (G1000)</td><td>$72,000</td><td><span class="badge ok">High</span></td></tr>
+              <tr><td><strong>Laurentian Air Academy</strong></td><td>CYHU (QC)</td><td>$270/hr</td><td>$445/hr</td><td>14 aircraft</td><td>Yes (ALX)</td><td>$69,500</td><td><span class="badge ok">High</span></td></tr>
+              <tr><td><strong>Pacific Coast Aviation</strong></td><td>CZBB (BC)</td><td>$298/hr</td><td>$485/hr</td><td>21 aircraft</td><td>Yes (Level 5)</td><td>$78,000</td><td><span class="badge warn">Moderate</span></td></tr>
+              <tr><td><strong>Prairie Wings FTU</strong></td><td>CYAV (MB)</td><td>$255/hr</td><td>$420/hr</td><td>11 aircraft</td><td>Yes (Redbird)</td><td>$64,000</td><td><span class="badge ok">High</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CHIEF PILOT 1-CLICK MONTHLY CHECK-IN LOOP -->
+    <section id="view-cp" class="view">
+      <div class="card">
+        <strong>Chief Pilot / Ops Manager Monthly Check-In Loop (Interactive Preview)</strong>
+        <div class="sub" style="margin-bottom:14px;">No password or portal login required. Every 30 days, opted-in Chief Pilots receive a CASL-compliant email with signed 1-click status buttons that immediately update their live company profile! Try clicking a button below:</div>
+        <div class="email-mock">
+          <div style="font-size:0.75rem;color:#64748b;margin-bottom:8px;">From: updates@canavjobs.ca · Subject: Monthly 10-second hiring status check — NorthStar Air Taxi (CYQT)</div>
+          <h3 style="margin:0 0 8px;">Hi Chief Pilot — quick 1-click update for NorthStar Air Taxi</h3>
+          <p style="font-size:0.88rem;line-height:1.45;color:#334155;">
+            Pilots are actively viewing your CanAvJobs profile (<strong>142 eligible views</strong> this month). Tap one button below to keep your hiring badge current — no login needed:
+          </p>
+          <div>
+            <button class="email-btn" style="background:#16a34a;color:#fff;" data-cp-status="HIRING">✓ Hiring Now</button>
+            <button class="email-btn" style="background:#d97706;color:#fff;" data-cp-status="POOLING">◐ Accepting Resumes</button>
+            <button class="email-btn" style="background:#475569;color:#fff;" data-cp-status="CLOSED">✕ Not Hiring</button>
+          </div>
+          <p id="cpFeedback" style="margin-top:12px;font-size:0.84rem;color:#0284c7;font-weight:700;"></p>
+          <div style="font-size:0.72rem;color:#64748b;margin-top:14px;border-top:1px solid #e2e8f0;padding-top:8px;">
+            CASL Notice: You opted in to monthly hiring-status reminders · One-click unsubscribe · Claim or edit full fleet &amp; minimums anytime.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Prototype Note:</strong> Operator names, pay bands, minimums, and fleet counts shown above are illustrative example data to demonstrate the AvCanada + Pilot Career Centre + Eligibility Matcher + Chief Pilot loop UX before wiring live Transport Canada CAS-SAC &amp; CCAR datasets.
+    </div>
+  </div>
+
+  <!-- OPERATOR PROFILE MODAL -->
+  <div id="modalBg" class="modal-bg">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <script>
+    const OPERATORS = [
+      {
+        id: 'northstar', name: 'NorthStar Air Taxi (Example)', prov: 'ON', bases: ['CYQT', 'CYXL', 'CYPL'],
+        subpart: '703', medevac: true, status: 'HIRING', verifiedDays: 4,
+        fleet: ['PC-12 NG', 'King Air 200'], fleetCount: 14, fleetGrowth90d: '+2',
+        minHours: 250, minLicence: 'CPL', foPay: '$52,000', captPay: '$98,000',
+        bond: '12 mo ($12k prorated)', upgradeMonths: 14, rotation: '14 on / 14 off',
+        quorumN: 9, notes: 'Direct-entry FO on PC-12; medevac + northern charter.'
+      },
+      {
+        id: 'borealis', name: 'Borealis Regional (Example)', prov: 'QC', bases: ['CYUL', 'CYQB', 'CYVO'],
+        subpart: '704', medevac: false, status: 'HIRING', verifiedDays: 2,
+        fleet: ['Dash 8-100', 'Dash 8-300', 'King Air 350'], fleetCount: 19, fleetGrowth90d: '+1',
+        minHours: 500, minLicence: 'IATRA', foPay: '$64,000', captPay: '$118,000',
+        bond: 'None', upgradeMonths: 20, rotation: '5 on / 4 off',
+        quorumN: 14, notes: 'Bilingual asset; strong commuter path into 705 airlines.'
+      },
+      {
+        id: 'maple705', name: 'Maple Leaf Express (Example)', prov: 'ON', bases: ['CYYZ', 'CYUL', 'CYYC', 'CYVR'],
+        subpart: '705', medevac: false, status: 'HIRING', verifiedDays: 1,
+        fleet: ['CRJ-900', 'Dash 8-400'], fleetCount: 86, fleetGrowth90d: '+3',
+        minHours: 1000, minLicence: 'IATRA', foPay: '$76,000', captPay: '$158,000',
+        bond: 'None', upgradeMonths: 30, rotation: '12–15 days off/mo',
+        quorumN: 42, notes: 'Airline CBA pay scale, standby travel, commuter policy.'
+      },
+      {
+        id: 'arcticmed', name: 'Arctic Lifeline Medevac (Example)', prov: 'AB', bases: ['CYEG', 'CYZF', 'CYFB'],
+        subpart: '703', medevac: true, status: 'HIRING', verifiedDays: 7,
+        fleet: ['King Air 250', 'Learjet 45'], fleetCount: 11, fleetGrowth90d: '+1',
+        minHours: 750, minLicence: 'IATRA', foPay: '$74,000', captPay: '$132,000',
+        bond: '18 mo ($15k)', upgradeMonths: 16, rotation: '14 on / 14 off (crew house)',
+        quorumN: 6, notes: 'CARs 700 Div IV Medevac; paid travel from major hubs.'
+      },
+      {
+        id: 'coastal', name: 'Pacific Float & Charter (Example)', prov: 'BC', bases: ['CYVR', 'CYYJ', 'CYCD'],
+        subpart: '703', medevac: false, status: 'POOLING', verifiedDays: 12,
+        fleet: ['DHC-2 Beaver', 'DHC-3T Otter', 'Twin Otter'], fleetCount: 24, fleetGrowth90d: '0',
+        minHours: 500, minLicence: 'CPL', foPay: '$58,000', captPay: '$105,000',
+        bond: 'None', upgradeMonths: 18, rotation: '4 on / 3 off (seasonal peak)',
+        quorumN: 11, notes: 'Day VFR coastal ops; home every night.'
+      },
+      {
+        id: 'atlantic', name: 'Maritime Commuter Air (Example)', prov: 'ATL', bases: ['CYHZ', 'CYYT', 'CYQM'],
+        subpart: '704', medevac: false, status: 'CLOSED', verifiedDays: 19,
+        fleet: ['Beech 1900D', 'ATR 42'], fleetCount: 9, fleetGrowth90d: '0',
+        minHours: 750, minLicence: 'IATRA', foPay: '$62,000', captPay: '$112,000',
+        bond: '12 mo ($10k)', upgradeMonths: 22, rotation: 'Scheduled 4-day pairings',
+        quorumN: 5, notes: 'Next ground school expected Q2.'
+      }
+    ];
+
+    const LIC_RANK = { PPL: 0, CPL: 1, IATRA: 2, ATPL: 3 };
+    let compareIds = new Set(['northstar', 'borealis']);
+
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll('.nav button').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.nav button').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        b.classList.add('active');
+        $(`view-${b.dataset.view}`).classList.add('active');
+      });
+    });
+
+    function eligibility(op, hours, lic) {
+      const licOk = LIC_RANK[lic] >= LIC_RANK[op.minLicence];
+      if (licOk && hours >= op.minHours) return { label: 'Eligible Now', cls: 'ok', rank: 0 };
+      if (licOk && hours >= op.minHours - 250) return { label: `Close (-${op.minHours - hours}h)`, cls: 'warn', rank: 1 };
+      return { label: `Needs ${op.minHours}h / ${op.minLicence}`, cls: 'muted', rank: 2 };
+    }
+
+    function statusBadge(st) {
+      if (st === 'HIRING') return '<span class="badge ok">● Hiring Now</span>';
+      if (st === 'POOLING') return '<span class="badge warn">◐ Pooling</span>';
+      return '<span class="badge muted">✕ Not Hiring</span>';
+    }
+
+    function renderGrid() {
+      const hours = Number($('fHours').value) || 0;
+      const lic = $('fLicence').value;
+      const prov = $('fProv').value;
+      const sub = $('fSubpart').value;
+      const status = $('fStatus').value;
+      const q = ($('fSearch').value || '').trim().toLowerCase();
+
+      const filtered = OPERATORS.filter((op) => {
+        if (prov !== 'ALL' && op.prov !== prov) return false;
+        if (sub === 'Medevac' && !op.medevac) return false;
+        if (sub !== 'ALL' && sub !== 'Medevac' && op.subpart !== sub) return false;
+        if (status !== 'ALL' && op.status !== status) return false;
+        if (q) {
+          const hay = `${op.name} ${op.bases.join(' ')} ${op.fleet.join(' ')} ${op.prov}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).map((op) => ({ op, el: eligibility(op, hours, lic) }))
+        .sort((a, b) => a.el.rank - b.el.rank);
+
+      const eligCount = filtered.filter((x) => x.el.rank === 0).length;
+      $('matchSummary').textContent = `${eligCount} Eligible Now · ${filtered.length} Shown`;
+
+      $('opGrid').innerHTML = filtered.map(({ op, el }) => `
+        <div class="op-card">
+          <div class="op-top">
+            <div>
+              <div class="op-name">${op.name}</div>
+              <div class="meta">CARs ${op.subpart}${op.medevac ? ' · Medevac' : ''} · Bases: ${op.bases.join(', ')}</div>
+            </div>
+            ${statusBadge(op.status)}
+          </div>
+          <div class="pill-row">
+            <span class="badge ${el.cls}">${el.label}</span>
+            <span class="badge accent">Fleet: ${op.fleet.join(', ')} (${op.fleetCount}, ${op.fleetGrowth90d} 90d)</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">${op.minHours}h</div><div class="k">Min Hours</div></div>
+            <div><div class="v">${op.foPay}</div><div class="k">FO Pay</div></div>
+            <div><div class="v">${op.upgradeMonths} mo</div><div class="k">Avg Upgrade</div></div>
+          </div>
+          <div class="meta">Verified ${op.verifiedDays}d ago · Quorum n=${op.quorumN} · Bond: ${op.bond}</div>
+          <div class="btn-row">
+            <button class="btn" data-open="${op.id}">View Profile</button>
+            <button class="btn-ghost" data-cmp="${op.id}">${compareIds.has(op.id) ? '✓ In Compare' : '+ Compare'}</button>
+          </div>
+        </div>
+      `).join('') || '<div class="card">No operators match those filters.</div>';
+
+      document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openProfile(b.dataset.open)));
+      document.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.cmp;
+        if (compareIds.has(id)) compareIds.delete(id); else compareIds.add(id);
+        $('cmpCount').textContent = String(compareIds.size);
+        renderGrid();
+        renderCompare();
+      }));
+    }
+
+    function renderCompare() {
+      const list = OPERATORS.filter((o) => compareIds.has(o.id));
+      if (!list.length) {
+        $('compareTable').innerHTML = '<tr><td>Select at least one operator with "+ Compare" in the Directory tab.</td></tr>';
+        return;
+      }
+      const rows = [
+        ['Hiring Status', (o) => o.status],
+        ['Subpart / Ops', (o) => `CARs ${o.subpart}${o.medevac ? ' (Medevac)' : ''}`],
+        ['Bases', (o) => o.bases.join(', ')],
+        ['Fleet & 90d Radar', (o) => `${o.fleet.join(', ')} (${o.fleetCount}, ${o.fleetGrowth90d})`],
+        ['Published Min Hours', (o) => `${o.minHours}h (${o.minLicence})`],
+        ['FO Year 1 Pay', (o) => o.foPay],
+        ['Captain Pay', (o) => o.captPay],
+        ['Training Bond', (o) => o.bond],
+        ['Avg Upgrade', (o) => `${o.upgradeMonths} months`],
+        ['Schedule / Rotation', (o) => o.rotation],
+        ['Data Quorum', (o) => `n = ${o.quorumN} verified reports`],
+      ];
+      $('compareTable').innerHTML = `
+        <thead><tr><th>Metric</th>${list.map((o) => `<th>${o.name}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([k, fn]) => `<tr><td><strong>${k}</strong></td>${list.map((o) => `<td>${fn(o)}</td>`).join('')}</tr>`).join('')}</tbody>
+      `;
+    }
+
+    function openProfile(id) {
+      const op = OPERATORS.find((o) => o.id === id);
+      if (!op) return;
+      $('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;">${op.name}</h2>
+          <button class="btn-ghost" id="closeModal">Close</button>
+        </div>
+        <div class="meta" style="margin:6px 0 12px;">CARs ${op.subpart} · Bases: ${op.bases.join(', ')} · Last Chief Pilot check-in: ${op.verifiedDays} days ago</div>
+        <div class="pill-row" style="margin-bottom:12px;">${statusBadge(op.status)} <span class="badge accent">Fleet Growth 90d: ${op.fleetGrowth90d}</span></div>
+        <p style="font-size:0.9rem;line-height:1.5;">${op.notes}</p>
+        <table>
+          <tr><td><strong>Fleet</strong></td><td>${op.fleet.join(', ')} (${op.fleetCount} registered)</td></tr>
+          <tr><td><strong>Minimums</strong></td><td>${op.minHours} hrs · ${op.minLicence}</td></tr>
+          <tr><td><strong>FO / Capt Pay</strong></td><td>${op.foPay} / ${op.captPay} (n=${op.quorumN})</td></tr>
+          <tr><td><strong>Bond</strong></td><td>${op.bond}</td></tr>
+          <tr><td><strong>Rotation</strong></td><td>${op.rotation}</td></tr>
+        </table>
+      `;
+      $('modalBg').classList.add('open');
+      $('closeModal').addEventListener('click', () => $('modalBg').classList.remove('open'));
+    }
+
+    $('modalBg').addEventListener('click', (e) => { if (e.target.id === 'modalBg') $('modalBg').classList.remove('open'); });
+
+    document.querySelectorAll('[data-cp-status]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const st = b.dataset.cpStatus;
+        const target = OPERATORS.find((o) => o.id === 'northstar');
+        target.status = st;
+        target.verifiedDays = 0;
+        $('cpFeedback').textContent = `✓ Live profile updated! NorthStar Air Taxi is now marked "${st}" (verified 0d ago). Switch back to Tab 1 to see the live badge change!`;
+        renderGrid();
+        renderCompare();
+      });
+    });
+
+    ['fHours', 'fLicence', 'fProv', 'fSubpart', 'fStatus', 'fSearch'].forEach((id) => {
+      $(id).addEventListener('input', renderGrid);
+      $(id).addEventListener('change', renderGrid);
+    });
+
+    renderGrid();
+    renderCompare();
+  </script>
+</body>
+</html>

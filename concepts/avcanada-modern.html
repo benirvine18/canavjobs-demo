@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept 2 — LowTime.ca | AvCanada-Style Fleet Board &amp; Road-Trip CRM</title>
+  <style>
+    :root { --bg:#090e1a; --panel:#111827; --border:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --accent:#38bdf8; --green:#4ade80; --amber:#fbbf24; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    header { background:#060a13; border-bottom:1px solid var(--border); padding:13px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .logo { font-weight:800; font-size:17px; }
+    .logo span { color:var(--accent); }
+    nav a { color:var(--muted); text-decoration:none; font-size:13px; margin-left:16px; }
+    nav a:hover { color:#fff; }
+    .notice { background:#172554; color:#bfdbfe; text-align:center; padding:6px 12px; font-size:12px; }
+    .layout { max-width:1240px; margin:0 auto; padding:22px 18px 60px; display:grid; grid-template-columns:1.6fr 1fr; gap:20px; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .filters input, .filters select { background:#0b1220; color:#fff; border:1px solid #374151; border-radius:8px; padding:8px 11px; font-size:13.5px; }
+    .filters input { flex:1; min-width:180px; }
+    .row { border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px; background:#0d1424; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .row h3 { margin:0 0 3px; font-size:15.5px; }
+    .row .sub { color:var(--muted); font-size:12.5px; }
+    .delta { display:inline-block; margin-top:6px; font-size:11.5px; font-weight:700; color:var(--green); background:rgba(74,222,128,.12); padding:2px 8px; border-radius:6px; }
+    .btn { background:var(--accent); color:#061322; border:none; padding:8px 12px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer; }
+    .btn.added { background:#1f2937; color:#9ca3af; }
+    .trip-item { border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; background:#0b1220; }
+    .trip-item select { margin-top:8px; width:100%; background:#111827; color:#fff; border:1px solid #374151; border-radius:6px; padding:6px 8px; font-size:12.5px; }
+    .pill { font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .hiring { background:rgba(74,222,128,.16); color:var(--green); }
+    .resumes { background:rgba(251,191,36,.16); color:var(--amber); }
+    .not_hiring { background:rgba(156,163,175,.16); color:#d1d5db; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">LowTime<span>.ca</span> <small style="color:#9ca3af;font-weight:500;font-size:12px;">Concept 2 · AvCanada-Style Board + Road-Trip CRM</small></div>
+    <nav>
+      <a href="index.html">← All 3 Concepts</a>
+      <a href="pilot-career-hub.html">Concept 1: Matcher</a>
+      <a href="compare-ftu-ops.html">Concept 3: Compare</a>
+    </nav>
+  </header>
+  <div class="notice">Sample Prototype · Placeholder CCAR fleet-growth &amp; operator data. Saves your Road-Trip CRM list locally in your browser.</div>
+
+  <div class="layout">
+    <section class="panel">
+      <h2 style="margin:0 0 12px;font-size:18px;">Live Canadian Operator &amp; Fleet-Growth Board</h2>
+      <div class="filters">
+        <input id="q" type="text" placeholder="Search aircraft (Caravan, King Air, Beaver, PC-12) or base…" />
+        <select id="corridor">
+          <option value="ALL">All Corridors</option>
+          <option value="Northern Ontario Loop">Northern Ontario Loop</option>
+          <option value="BC Coast & Vancouver Island">BC Coast &amp; Island</option>
+          <option value="Manitoba / Sask North">Manitoba / Sask North</option>
+          <option value="Alberta / NWT Corridor">Alberta / NWT</option>
+          <option value="Atlantic / Quebec Hub">Atlantic / Quebec</option>
+        </select>
+      </div>
+      <div id="feed"></div>
+    </section>
+
+    <aside class="panel">
+      <h2 style="margin:0 0 6px;font-size:18px;">My Chief Pilot Road-Trip &amp; CRM</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">Build your Northern ON / MB / BC resume-drop route and track every Chief Pilot touchpoint offline.</p>
+      <div id="trip"></div>
+    </aside>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const KEY = "lowtime_sample_crm_v1";
+    let crm = JSON.parse(localStorage.getItem(KEY) || "{}");
+    const qEl = document.getElementById("q");
+    const cEl = document.getElementById("corridor");
+    const feedEl = document.getElementById("feed");
+    const tripEl = document.getElementById("trip");
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(crm)); }
+
+    function toggleTrip(id) {
+      if (crm[id]) delete crm[id];
+      else crm[id] = { stage: "Planned Stop" };
+      save();
+      render();
+    }
+
+    function setStage(id, stage) {
+      if (crm[id]) { crm[id].stage = stage; save(); }
+    }
+
+    function render() {
+      const q = qEl.value.trim().toLowerCase();
+      const cor = cEl.value;
+      const list = window.SAMPLE_OPERATORS.filter(o => {
+        if (cor !== "ALL" && o.corridor !== cor) return false;
+        if (!q) return true;
+        return (o.name + " " + o.hq + " " + o.aircraft.join(" ") + " " + o.bases.join(" ")).toLowerCase().includes(q);
+      });
+
+      feedEl.innerHTML = list.map(o => {
+        const inTrip = Boolean(crm[o.id]);
+        return `
+          <div class="row">
+            <div>
+              <h3>${o.name} <span class="pill ${o.hiringStatus}">${o.hiringLabel}</span></h3>
+              <div class="sub">${o.hq} · CARs ${o.subparts.join("/")} · Min ${o.minHours}h · ${o.aircraft.join(", ")}</div>
+              ${o.fleetDelta !== "No change" ? `<span class="delta">CCAR Signal: ${o.fleetDelta}</span>` : ""}
+            </div>
+            <button class="btn ${inTrip ? "added" : ""}" onclick="toggleTrip('${o.id}')">${inTrip ? "✓ On Road Trip" : "+ Add to Road Trip"}</button>
+          </div>
+        `;
+      }).join("") || `<p style="color:#9ca3af;">No matching sample operators.</p>`;
+
+      const ids = Object.keys(crm);
+      tripEl.innerHTML = ids.length ? ids.map((id, i) => {
+        const o = window.SAMPLE_OPERATORS.find(x => x.id === id);
+        if (!o) return "";
+        const st = crm[id].stage;
+        return `
+          <div class="trip-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>Stop #${i + 1}: ${o.name}</strong>
+              <button style="background:none;border:none;color:#9ca3af;cursor:pointer;" onclick="toggleTrip('${id}')">Remove</button>
+            </div>
+            <div style="font-size:12px;color:#9ca3af;margin-top:2px;">${o.hq} · ${o.corridor}</div>
+            <select onchange="setStage('${id}', this.value)">
+              ${["Planned Stop","Emailed Chief Pilot","Called Ops","Dropped Off Resume","Interview Scheduled"].map(s => `<option ${s===st?"selected":""}>${s}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }).join("") : `<p style="color:#6b7280;font-size:13px;">Click <strong>+ Add to Road Trip</strong> on any operator to build your route and outreach tracker.</p>`;
+    }
+
+    qEl.addEventListener("input", render);
+    cEl.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

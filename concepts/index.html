@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canadian Aviation Job Finder — Interactive Website Concepts</title>
+  <style>
+    :root { --bg:#0b1220; --card:#121c2e; --border:#23324d; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; --green:#22c55e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1080px; margin:0 auto; padding:48px 20px 64px; }
+    .badge { display:inline-block; background:rgba(56,189,248,.14); color:var(--accent); border:1px solid rgba(56,189,248,.35); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+    h1 { font-size:clamp(28px,4vw,42px); margin:16px 0 10px; letter-spacing:-.02em; }
+    .lead { color:var(--muted); max-width:740px; font-size:16px; margin:0 0 36px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; display:flex; flex-direction:column; justify-content:space-between; transition:transform .15s,border-color .15s; }
+    .card:hover { transform:translateY(-3px); border-color:var(--accent); }
+    .tag { font-size:12px; font-weight:600; color:var(--green); text-transform:uppercase; letter-spacing:.05em; }
+    .card h2 { margin:8px 0 10px; font-size:21px; }
+    .card p { color:var(--muted); font-size:14px; margin:0 0 16px; }
+    ul { margin:0 0 22px; padding-left:18px; color:#cbd5e1; font-size:13.5px; }
+    li { margin-bottom:6px; }
+    .btn { display:inline-block; text-align:center; background:var(--accent); color:#061322; font-weight:700; text-decoration:none; padding:11px 16px; border-radius:10px; font-size:14px; }
+    .btn:hover { filter:brightness(1.08); }
+    .note { margin-top:32px; padding:16px 18px; border-radius:12px; background:rgba(148,163,184,.08); border:1px solid var(--border); color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Sample Website Concepts · Transport Canada Backbone</span>
+    <h1>Canadian Aviation Job Finder &amp; Comparison — 3 Interactive Prototypes</h1>
+    <p class="lead">Three clickable web concepts blending the best of <strong>Pilot Career Centre</strong> (carrier profiles, fleet intel) and <strong>AvCanada</strong> (fast, pilot-first job density), upgraded with Ben's eligibility matcher, structured libel-safe comparisons, and 1-click monthly Ops Manager check-ins.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div>
+          <div class="tag">Concept 1 · Pilot Career Centre Reimagined</div>
+          <h2>Eligibility Matcher &amp; Operator Profiles</h2>
+          <p>Clean, modern directory where pilots enter licence, total hours, ratings, and region to filter eligible operators—with full company profile pages and a live preview of the 1-click monthly Chief Pilot check-in email.</p>
+          <ul>
+            <li>Instant Licence + Hours + Ratings + Region matcher</li>
+            <li>Dedicated Company Profile view (bases, fleet, ops, verified hiring badge)</li>
+            <li>Interactive "Manager 1-Click Monthly Check-In" simulator</li>
+          </ul>
+        </div>
+        <a class="btn" href="pilot-career-hub.html">Open Concept 1 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag">Concept 2 · AvCanada Jobs + Road-Trip Mode</div>
+          <h2>High-Density Fleet Board &amp; Road-Trip CRM</h2>
+          <p>Cockpit-dark, ultra-scannable operator feed built for 200h–1,000h pilots doing the Northern Ontario, Manitoba, or BC Coast resume-drop road trip—with CCAR fleet-growth alerts and a built-in application tracker.</p>
+          <ul>
+            <li>Filter by exact aircraft (C208, King Air, PC-12, Beaver, Dash 8)</li>
+            <li>1-click "+ Add to Road Trip" corridor builder</li>
+            <li>Saved outreach CRM (Emailed / Called / Dropped Off / Interview)</li>
+          </ul>
+        </div>
+        <a class="btn" href="avcanada-modern.html">Open Concept 2 →</a>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="tag">Concept 3 · Levels.fyi for Canadian Aviation</div>
+          <h2>Company &amp; Flight School (FTU) Comparison</h2>
+          <p>Side-by-side comparison engine for CARs 702/703/704/705 operators and 406 Flight Schools using structured numeric data only (zero anonymous text rants) plus a "Claim &amp; Verify Profile" B2B FTU funnel.</p>
+          <ul>
+            <li>Toggle between Operators (pay, bonds, rotations, upgrades) &amp; FTUs (hourly rates, fleet)</li>
+            <li>Pick up to 3 companies or schools for instant side-by-side table</li>
+            <li>Libel-safe n ≥ 3 quorum badges &amp; self-update portal preview</li>
+          </ul>
+        </div>
+        <a class="btn" href="compare-ftu-ops.html">Open Concept 3 →</a>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Illustrative Sample Data Notice:</strong> All company names, pay figures, fleet counts, and hiring statuses shown in these prototypes are placeholder example data for layout and workflow review. Production data will sync from Transport Canada's public CAS-SAC &amp; CCAR datasets plus verified Ops Manager submissions.
+    </div>
+  </div>
+</body>
+</html>

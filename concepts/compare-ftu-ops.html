@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concept 3 — OpsMap.ca | Structured Operator &amp; Flight School Comparison</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569; --border:#e2e8f0; --brand:#2563eb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.45; }
+    header { background:#0f172a; color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .logo { font-weight:800; font-size:18px; }
+    .logo span { color:#60a5fa; }
+    nav a { color:#cbd5e1; text-decoration:none; font-size:13.5px; margin-left:16px; }
+    .banner { background:#fefce8; border-bottom:1px solid #fde047; color:#713f12; font-size:12.5px; text-align:center; padding:7px 14px; }
+    .wrap { max-width:1160px; margin:0 auto; padding:28px 20px 64px; }
+    .tabs { display:flex; gap:10px; margin:16px 0 20px; flex-wrap:wrap; }
+    .tab { padding:10px 16px; border-radius:10px; border:1px solid var(--border); background:#fff; font-weight:700; cursor:pointer; font-size:14px; }
+    .tab.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+    .pick { padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+    .pick.selected { background:#dbeafe; border-color:var(--brand); color:#1d4ed8; }
+    .table-wrap { overflow-x:auto; background:#fff; border:1px solid var(--border); border-radius:14px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { padding:14px 16px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { background:#f1f5f9; font-size:13px; color:#334155; }
+    .lbl { font-weight:700; color:var(--muted); width:190px; background:#f8fafc; }
+    .quorum { display:inline-block; font-size:11.5px; background:#ecfdf5; color:#047857; padding:2px 8px; border-radius:999px; font-weight:700; margin-top:4px; }
+    .cta-box { margin-top:24px; background:#0f172a; color:#fff; border-radius:14px; padding:20px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; }
+    .cta-box button { background:#38bdf8; color:#061322; border:none; padding:10px 16px; border-radius:10px; font-weight:800; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">OpsMap<span>.ca</span> <small style="color:#94a3b8;font-weight:500;font-size:12px;">Concept 3 · Levels.fyi-Style Structured Comparison</small></div>
+    <nav>
+      <a href="index.html">← All 3 Concepts</a>
+      <a href="pilot-career-hub.html">Concept 1: Matcher</a>
+      <a href="avcanada-modern.html">Concept 2: Road-Trip</a>
+    </nav>
+  </header>
+  <div class="banner">Sample Prototype · Structured numeric metrics only (n ≥ 3 quorum, zero anonymous free-text rants for Canadian libel safety). All figures are illustrative examples.</div>
+
+  <div class="wrap">
+    <h1 style="margin:0 0 6px;font-size:28px;">Compare Canadian Operators &amp; Flight Schools Side by Side</h1>
+    <p style="margin:0;color:var(--muted);font-size:14.5px;">Select up to 3 operators or CARs 406 Flight Training Units (FTUs) to compare fleet, pay, training bonds, schedules, and hourly rental rates.</p>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-ops" onclick="setMode('ops')">702 / 703 / 704 / 705 Operators</button>
+      <button class="tab" id="tab-ftu" onclick="setMode('ftu')">406 Flight Schools (FTUs)</button>
+    </div>
+
+    <div class="picker" id="picker"></div>
+    <div class="table-wrap" id="table-wrap"></div>
+
+    <div class="cta-box">
+      <div>
+        <strong style="font-size:16px;">Are you a Chief Pilot, Ops Manager, or FTU Director?</strong>
+        <div style="color:#cbd5e1;font-size:13.5px;margin-top:3px;">Claim your free Transport Canada profile to verify hourly rates, fleet, and receive 1-click monthly hiring check-ins.</div>
+      </div>
+      <button onclick="alert('Preview: Opens magic-link email verification to official operator/FTU domain — no password needed.')">Claim &amp; Verify Profile →</button>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    let mode = "ops";
+    let selectedOps = ["northstar-air-703", "prairie-medevac-704", "atlantic-regional-705"];
+    let selectedFtu = ["ftu-waterloo", "ftu-boundary", "ftu-springbank"];
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("tab-ops").classList.toggle("active", m === "ops");
+      document.getElementById("tab-ftu").classList.toggle("active", m === "ftu");
+      render();
+    }
+
+    function togglePick(id) {
+      const arr = mode === "ops" ? selectedOps : selectedFtu;
+      const idx = arr.indexOf(id);
+      if (idx >= 0 && arr.length > 1) arr.splice(idx, 1);
+      else if (idx < 0 && arr.length < 3) arr.push(id);
+      else if (idx < 0 && arr.length >= 3) { arr.shift(); arr.push(id); }
+      render();
+    }
+
+    function render() {
+      const items = mode === "ops" ? window.SAMPLE_OPERATORS : window.SAMPLE_FTUS;
+      const selIds = mode === "ops" ? selectedOps : selectedFtu;
+      document.getElementById("picker").innerHTML = items.map(x => `
+        <button class="pick ${selIds.includes(x.id) ? "selected" : ""}" onclick="togglePick('${x.id}')">${selIds.includes(x.id) ? "✓ " : "+ "}${x.name.replace(" (Example)","").replace(" (Example FTU)","")}</button>
+      `).join("");
+
+      const chosen = selIds.map(id => items.find(x => x.id === id)).filter(Boolean);
+      const rows = mode === "ops" ? [
+        ["Hiring Status", x => `<strong>${x.hiringLabel}</strong><br><small style="color:#0369a1;">${x.verifiedDate}</small>`],
+        ["CARs Subparts &amp; HQ", x => `CARs ${x.subparts.join("/")} · ${x.hq}`],
+        ["Bases", x => x.bases.join("<br>")],
+        ["Fleet (Sample CCAR)", x => `${x.fleetCount} aircraft<br><small>${x.aircraft.join(", ")}</small>`],
+        ["Stated Minimums", x => `${x.minHours}h ${x.minLicence} (${x.ratings.join(", ")})`],
+        ["Yr-1 FO Pay (Median)", x => x.foPay],
+        ["Captain Pay (Median)", x => x.caPay],
+        ["Training Bond", x => x.bond],
+        ["Schedule Rotation", x => x.rotation],
+        ["Ramp / Dock Wait", x => x.rampWait],
+        ["Avg Upgrade Time", x => `~${x.upgradeMonths} months`]
+      ] : [
+        ["Airport &amp; Region", x => `${x.airport} · ${x.region}`],
+        ["Instructor Hiring", x => `<strong>${x.instructorHiring}</strong><br><small style="color:#0369a1;">${x.verifiedDate}</small>`],
+        ["Trainer Fleet", x => `${x.fleetCount} aircraft<br><small>${x.trainers}</small>`],
+        ["C172 Solo (Wet)", x => x.c172Solo],
+        ["C172 Dual (Wet)", x => x.c172Dual],
+        ["Multi-Engine Rate", x => x.multiRate],
+        ["0-to-CPL Estimate", x => x.cplEstimate]
+      ];
+
+      document.getElementById("table-wrap").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th class="lbl">Metric</th>
+              ${chosen.map(x => `<th>${x.name}<br><span class="quorum">n = ${x.sampleSize} verified reports</span></th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(([label, fn]) => `<tr><td class="lbl">${label}</td>${chosen.map(x => `<td>${fn(x)}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+    render();
+  </script>
+</body>
+</html>
