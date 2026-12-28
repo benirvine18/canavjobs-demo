@@ -420,6 +420,8 @@
       .map-insp { max-height: 520px; }
       .map-legend { font-size: 0.65rem; gap: 7px; padding: 5px 8px; }
     }
+    .pilot-hrs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+    @media (max-width: 720px) { .pilot-hrs-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
@@ -434,7 +436,7 @@
     </div>
     <div class="hdr-actions">
       <span id="hdrEligPill" class="badge ok" style="display:none;">0 Eligible</span>
-      <button id="headerSpecBtn" class="btn-ok hide-mob">1-Page Spec Sheet</button>
+      <button id="headerSpecBtn" class="btn-ok hide-mob">Pilot Info</button>
       <button id="headerCartBtn" class="btn hide-mob">Pipeline &amp; Cart (<span id="hdrCartCount">0</span>)</button>
       <a href="./concepts/index.html" class="btn-ghost hide-mob">Concepts</a>
     </div>
@@ -446,7 +448,7 @@
     <button data-view="map">Map</button>
     <button data-view="compare">Compare (<span id="cmpCount">0</span>)</button>
     <button data-view="roadtrip">Pipeline &amp; Road-Trip (<span id="tabCartCount">0</span>)</button>
-    <button data-view="spec">1-Page Spec Sheet</button>
+    <button data-view="spec">Pilot Info</button>
     <button data-view="cp" style="margin-left:auto;">Chief Pilot Check-In</button>
   </nav>
 
@@ -719,17 +721,18 @@
   </section>
 
 
-  <!-- VIEW 2.5: 1-PAGE PILOT SPEC SHEET -->
+  <!-- VIEW 2.5: PILOT INFO & 1-PAGE SPEC SHEET -->
   <section id="view-spec" class="view">
     <div class="spec-wrap">
       <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
-          <strong>1-Page Chief Pilot Spec Sheet (Aviation "Easy Apply")</strong>
-          <div class="meta">Standardized 1-page Canadian pilot summary synced from your Logbook Sidebar. Ready for PDF / hangar drop-in printing.</div>
+          <strong>Pilot Info &amp; 1-Page Chief Pilot PDF</strong>
+          <div class="meta">Edit your contact details, flight hours, and ratings here—changes sync live with Directory eligibility, the Map, and your printable 1-page PDF below.</div>
         </div>
         <button class="btn-ok" onclick="window.print()">Print / Save 1-Page PDF ↗</button>
       </div>
       <div class="card no-print">
+        <div style="font-family:var(--mono);font-size:0.7rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Personal Details &amp; Availability</div>
         <div class="grid-5">
           <label class="field">Pilot Full Name<input id="spName" type="text" placeholder="e.g. Alex Tremblay" /></label>
           <label class="field">Email / Phone<input id="spContact" type="text" placeholder="alex@example.ca · 514-555-0199" /></label>
@@ -746,7 +749,29 @@
             <option value="Live-in Base OK">Live-in Base OK</option>
           </select></label>
         </div>
-        <label class="field" style="margin-top:10px;">Recent Aircraft / Relevant Experience (1–2 lines)
+
+        <div style="font-family:var(--mono);font-size:0.7rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;margin-top:14px;">Flight Hours (Synced with Logbook &amp; Eligibility Matcher)</div>
+        <div class="pilot-hrs-grid">
+          <label class="field">Total Time<input id="spTT" type="number" min="0" step="10" inputmode="numeric" /></label>
+          <label class="field">PIC<input id="spPIC" type="number" min="0" step="10" inputmode="numeric" /></label>
+          <label class="field">Multi<input id="spMulti" type="number" min="0" step="5" inputmode="numeric" /></label>
+          <label class="field">IFR<input id="spIFR" type="number" min="0" step="5" inputmode="numeric" /></label>
+          <label class="field">Float<input id="spFloat" type="number" min="0" step="5" inputmode="numeric" /></label>
+          <label class="field">Turbine<input id="spTurbine" type="number" min="0" step="10" inputmode="numeric" /></label>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;">
+          <div>
+            <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Licences &amp; Ratings</div>
+            <div id="spRatingsWrap" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px;">Schedule &amp; Lifestyle Preferences</div>
+            <div id="spCommuteWrap" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+          </div>
+        </div>
+
+        <label class="field" style="margin-top:12px;">Recent Aircraft / Relevant Experience (1–2 lines)
           <input id="spNotes" type="text" placeholder="e.g. C172, PA-44 Seminole, C208 ground school; northern winter ops, ramp &amp; dispatch experience." />
         </label>
       </div>
@@ -1694,6 +1719,36 @@ function renderSpecSheet(){
   $('spAvail').value = PILOT.avail || 'READY IMMEDIATELY';
   $('spReloc').value = PILOT.reloc || 'Willing to Relocate or Rotational';
   $('spNotes').value = PILOT.notes || '';
+  $('spTT').value = PILOT.tt;
+  $('spPIC').value = PILOT.pic;
+  $('spMulti').value = PILOT.multi;
+  $('spIFR').value = PILOT.ifr;
+  $('spFloat').value = PILOT.floatH;
+  $('spTurbine').value = PILOT.turbine;
+
+  $('spRatingsWrap').innerHTML = RATING_LIST.map(r => {
+    const on = (PILOT.ratings||[]).includes(r);
+    return `<button type="button" class="tog ${on?'on':''}" data-rat="${r}">${on?'✓ ':''}${r}</button>`;
+  }).join('');
+  $('spRatingsWrap').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const r = b.dataset.rat;
+    const i = PILOT.ratings.indexOf(r);
+    if (i >= 0) PILOT.ratings.splice(i, 1); else PILOT.ratings.push(r);
+    savePilot(); renderPilotSidebar(); applyFilters(); renderSpecSheet();
+    if (cfsMap) renderMapLayers();
+  });
+
+  $('spCommuteWrap').innerHTML = COMMUTE_LIST.map(c => {
+    const on = (PILOT.commute||[]).includes(c);
+    return `<button type="button" class="tog navy ${on?'on':''}" data-com="${c}">${on?'✓ ':''}${c}</button>`;
+  }).join('');
+  $('spCommuteWrap').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const c = b.dataset.com;
+    const i = PILOT.commute.indexOf(c);
+    if (i >= 0) PILOT.commute.splice(i, 1); else PILOT.commute.push(c);
+    savePilot(); renderPilotSidebar(); applyFilters(); renderSpecSheet();
+    if (cfsMap) renderMapLayers();
+  });
 
   const eligOps = OPERATORS.filter(o => getEligibility(o).tier === 0).slice(0, 4).map(o => `${o.name} (${o.prov})`).join(' · ');
   $('specPreview').innerHTML = `
@@ -1749,6 +1804,13 @@ function renderSpecSheet(){
   $(id).addEventListener(id.startsWith('spA') || id.startsWith('spR') ? 'change' : 'input', () => {
     PILOT[key] = $(id).value;
     savePilot(); renderSpecSheet();
+  });
+});
+[['spTT','tt'],['spPIC','pic'],['spMulti','multi'],['spIFR','ifr'],['spFloat','floatH'],['spTurbine','turbine']].forEach(([id, key]) => {
+  $(id).addEventListener('input', () => {
+    PILOT[key] = Math.max(0, Number($(id).value) || 0);
+    savePilot(); renderPilotSidebar(); applyFilters(); renderSpecSheet();
+    if (cfsMap) renderMapLayers();
   });
 });
 
