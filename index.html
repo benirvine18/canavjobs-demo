@@ -211,6 +211,44 @@
             <option value="705">705 Airline</option>
           </select>
         </label>
+        <label class="field">Mission / Program
+          <select id="fMission">
+            <option value="ALL">Any Mission / Program</option>
+            <optgroup label="406 Flight School Programs">
+              <option value="Private">Private (PPL)</option>
+              <option value="Commercial">Commercial (CPL)</option>
+              <option value="Multi">Multi-Engine</option>
+              <option value="IFR">IFR</option>
+              <option value="Float">Float</option>
+              <option value="Instructor Rating">Instructor Rating</option>
+            </optgroup>
+            <optgroup label="702 / 703 / 704 / 705 Operations">
+              <option value="Medevac">Medevac</option>
+              <option value="Charter">Charter</option>
+              <option value="Float / Bush">Float / Bush</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Cargo">Cargo</option>
+              <option value="Survey / Patrol">Survey / Patrol</option>
+              <option value="Corporate">Corporate</option>
+              <option value="Fly-In / FIFO">Fly-In / FIFO</option>
+              <option value="Mainline">Mainline</option>
+              <option value="Regional">Regional</option>
+              <option value="ULCC / Leisure">ULCC / Leisure</option>
+              <option value="Fire / Tanker">Fire / Tanker</option>
+              <option value="Ag / Spray">Ag / Spray</option>
+              <option value="Heli-Utility">Heli-Utility</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="field">Seat / Entry
+          <select id="fSeat">
+            <option value="ALL">Any Seat / Entry</option>
+            <option value="Direct CA">Direct CA</option>
+            <option value="FO">FO</option>
+            <option value="Ramp-to-Flight">Ramp-to-Flight</option>
+            <option value="Instructor Jobs">Instructor Jobs</option>
+          </select>
+        </label>
         <label class="field">Fleet Growth Radar
           <select id="fGrowth">
             <option value="ALL">All Operators</option>
@@ -227,6 +265,7 @@
       </div>
     </div>
 
+    <div id="enrichNotice" class="card" style="display:none;border-left:4px solid var(--navy);padding:11px 14px;font-size:0.83rem;"></div>
     <div id="opGrid" class="op-grid"></div>
     <div style="text-align:center;margin-top:16px;">
       <button id="btnLoadMore" class="btn" style="display:none;">Load More Operators</button>
@@ -329,20 +368,20 @@ $('headerCartBtn').onclick = () => document.querySelector('.nav button[data-view
 
 // Start Screen
 const START_CATS = [
-  { id:'406', code:'CARs 406 · Training', title:'Flight School (FTU)', sub:'Hourly rates, fleets & instructor hiring',
-    chips:['Any','Cessna','Piper','Diamond','Multi','Float','Helicopter'], roles:['Looking to Train','Instructor Jobs'], roleLabel:'Goal' },
-  { id:'703', code:'CARs 703 · Air Taxi', title:'703 Operators', sub:'≤ 9 pax · single & multi-engine',
-    chips:['Any','PC-12','King Air','Caravan','Beaver','Otter','Medevac','Float'], roles:['Any','Direct CA','FO','Ramp-to-Flight'], roleLabel:'Seat / Entry' },
-  { id:'704', code:'CARs 704 · Commuter', title:'704 Operators', sub:'10–19 pax · turboprop / multi-engine',
-    chips:['Any','King Air','Metro','Beech 1900','Twin Otter','ATR','Dash'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' },
-  { id:'705', code:'CARs 705 · Airline', title:'705 Operators', sub:'20+ pax · regional, mainline & cargo',
-    chips:['Any','Dash 8','CRJ','Boeing','Airbus','Embraer','Cargo'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' },
-  { id:'702', code:'CARs 702 · Aerial Work', title:'702 Specialty Ops', sub:'Fire, survey, ag, patrol & rotor',
-    chips:['Any','Air Tractor','Bell','Airbus Helicopters','Survey','Fire','Ag'], roles:['Any','Direct PIC','FO'], roleLabel:'Seat / Entry' }
+  { id:'406', code:'CARs 406 · Training', title:'Flight School (FTU)', sub:'Private, Commercial, Multi, IFR & Instructor ratings',
+    chips:['Any','Private','Commercial','Multi','IFR','Float','Instructor Rating'], roles:['Any','Train Here','Instructor Jobs'], roleLabel:'Goal' },
+  { id:'703', code:'CARs 703 · Air Taxi', title:'703 Operators', sub:'≤ 9 pax · Medevac, charter, float/bush, cargo & survey',
+    chips:['Any','Medevac','Charter','Float / Bush','Cargo','Survey / Patrol','Scheduled','Corporate'], roles:['Any','Direct CA','FO','Ramp-to-Flight'], roleLabel:'Seat / Entry' },
+  { id:'704', code:'CARs 704 · Commuter', title:'704 Operators', sub:'10–19 pax · Scheduled, medevac, charter, cargo & FIFO',
+    chips:['Any','Scheduled','Medevac','Charter','Cargo','Corporate','Fly-In / FIFO'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' },
+  { id:'705', code:'CARs 705 · Airline', title:'705 Operators', sub:'20+ pax · Mainline, regional, cargo & ULCC/charter',
+    chips:['Any','Mainline','Regional','Cargo','ULCC / Leisure','Charter'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' },
+  { id:'702', code:'CARs 702 · Aerial Work', title:'702 Specialty Ops', sub:'Fire, survey/patrol, ag/spray & heli-utility',
+    chips:['Any','Fire / Tanker','Survey / Patrol','Ag / Spray','Heli-Utility','Charter'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' }
 ];
 let selCat = '703';
 const selChip = { '406':'Any', '703':'Any', '704':'Any', '705':'Any', '702':'Any' };
-const selRole = { '406':'Looking to Train', '703':'FO', '704':'Any', '705':'Any', '702':'Any' };
+const selRole = { '406':'Any', '703':'Any', '704':'Any', '705':'Any', '702':'Any' };
 
 function renderStart(){
   const counts = {};
@@ -374,10 +413,14 @@ function renderStart(){
 function goDirectory(showAll){
   if (showAll){
     $('fSubpart').value = 'ALL'; $('fSearch').value = ''; $('fProv').value = 'ALL'; $('fGrowth').value = 'ALL';
+    $('fMission').value = 'ALL'; $('fSeat').value = 'ALL';
   } else {
     $('fSubpart').value = selCat;
-    $('fSearch').value = selChip[selCat] === 'Any' ? '' : selChip[selCat];
+    $('fSearch').value = '';
     $('fProv').value = 'ALL'; $('fGrowth').value = 'ALL';
+    $('fMission').value = selChip[selCat] === 'Any' ? 'ALL' : selChip[selCat];
+    const r = selRole[selCat];
+    $('fSeat').value = (r === 'Any' || r === 'Train Here') ? 'ALL' : r;
   }
   PAGE_LIMIT = 36;
   applyFilters();
@@ -393,6 +436,8 @@ function applyFilters(){
   const q = ($('fSearch').value || '').trim().toLowerCase();
   const prov = $('fProv').value;
   const sub = $('fSubpart').value;
+  const mission = $('fMission').value;
+  const seat = $('fSeat').value;
   const gr = $('fGrowth').value;
   const sort = $('fSort').value;
 
@@ -400,8 +445,17 @@ function applyFilters(){
     if (prov !== 'ALL' && o.prov !== prov) return false;
     if (sub !== 'ALL' && o.subpart !== sub) return false;
     if (gr === 'GROWING' && !(o.recent90dAdds > 0)) return false;
+    if (mission !== 'ALL'){
+      const mList = [...(o.missionTypes||[]), ...(o.ftuPrograms||[]), ...(o.tags||[])].map(x => x.toLowerCase());
+      const needle = mission.toLowerCase();
+      if (!mList.some(x => x === needle || x.includes(needle))) return false;
+    }
+    if (seat !== 'ALL'){
+      const sList = (o.entrySeats || []).map(x => x.toLowerCase());
+      if (!sList.includes(seat.toLowerCase())) return false;
+    }
     if (q){
-      const hay = [o.name, o.city, o.prov, o.address, (o.bases||[]).join(' '), (o.fleet||[]).join(' '), (o.tags||[]).join(' ')].join(' ').toLowerCase();
+      const hay = [o.name, o.city, o.prov, o.address, (o.bases||[]).join(' '), (o.fleet||[]).join(' '), (o.tags||[]).join(' '), (o.missionTypes||[]).join(' '), (o.ftuPrograms||[]).join(' ')].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -410,6 +464,22 @@ function applyFilters(){
   if (sort === 'fleet') FILTERED.sort((a,b) => (b.fleetCount||0) - (a.fleetCount||0));
   else if (sort === 'growth') FILTERED.sort((a,b) => (b.recent90dAdds||0) - (a.recent90dAdds||0) || (b.fleetCount||0) - (a.fleetCount||0));
   else FILTERED.sort((a,b) => a.name.localeCompare(b.name));
+
+  const notice = $('enrichNotice');
+  if ((mission !== 'ALL' || seat !== 'ALL') && FILTERED.length < 15){
+    const parts = [];
+    if (mission !== 'ALL') parts.push(`Mission/Program: <strong>${mission}</strong>`);
+    if (seat !== 'ALL') parts.push(`Seat: <strong>${seat}</strong>`);
+    notice.style.display = 'flex';
+    notice.style.justifyContent = 'space-between';
+    notice.style.alignItems = 'center';
+    notice.style.flexWrap = 'wrap';
+    notice.style.gap = '10px';
+    notice.innerHTML = `<span>Showing <strong>${FILTERED.length}</strong> tagged matches for ${parts.join(' · ')}. More operators will match here as we fill in <code>mission_types</code>, <code>ftu_programs</code>, and <code>direct_ca/direct_fo</code> in the master spreadsheet.</span><button class="btn-ghost" id="btnClearEnrich">Show All ${sub==='ALL'?'1,084':'CARs '+sub} Operators</button>`;
+    $('btnClearEnrich').onclick = () => { $('fMission').value = 'ALL'; $('fSeat').value = 'ALL'; applyFilters(); };
+  } else {
+    notice.style.display = 'none';
+  }
 
   const growingN = FILTERED.filter(o => o.recent90dAdds > 0).length;
   $('matchSummary').textContent = `${FILTERED.length.toLocaleString()} Operators · ${growingN} Growing (+90d)`;
@@ -438,7 +508,7 @@ function renderCards(){
       </div>
       <div class="pill-row">
         ${o.recent90dAdds > 0 ? `<span class="badge ok">+${o.recent90dAdds} aircraft (90d)</span>` : ''}
-        ${(o.tags||[]).slice(0,3).map(t => `<span class="badge accent">${t}</span>`).join('')}
+        ${[...(o.missionTypes||[]), ...(o.ftuPrograms||[]), ...(o.tags||[])].filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).map(t => `<span class="badge accent">${t}</span>`).join('')}
       </div>
       <div class="meta" style="color:var(--ink);">${fleetTop}</div>
       <div class="stats">
@@ -464,7 +534,7 @@ function renderCards(){
 }
 
 $('btnLoadMore').onclick = () => { PAGE_LIMIT += 48; renderCards(); };
-['fSearch','fProv','fSubpart','fGrowth','fSort'].forEach(id => {
+['fSearch','fProv','fSubpart','fMission','fSeat','fGrowth','fSort'].forEach(id => {
   $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => { PAGE_LIMIT = 36; applyFilters(); });
 });
 
