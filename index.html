@@ -141,6 +141,60 @@
     .fleet-row { font-family: var(--mono); font-size: 0.78rem; padding: 6px 9px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 2px; }
     .verify-strip { background: #eef2f7; border: 1px solid #cbd5e1; border-left: 4px solid var(--navy); border-radius: 3px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .disclaimer { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 12px; }
+  
+    /* v1.1 Option 2: Live Logbook Sidebar, Kanban Pipeline & 1-Page Spec Sheet */
+    .dir-workspace { display: grid; grid-template-columns: 272px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .dir-workspace { grid-template-columns: 1fr; } }
+    .logbook-side {
+      background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--navy);
+      border-radius: 3px; padding: 13px 14px; position: sticky; top: 12px;
+    }
+    @media (max-width: 900px) { .logbook-side { position: static; } }
+    .logbook-side h3 { margin: 0 0 8px; font-size: 0.78rem; font-family: var(--mono); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+    .lb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
+    .lb-grid label { display: flex; flex-direction: column; gap: 2px; font-family: var(--mono); font-size: 0.64rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .lb-grid input { padding: 5px 7px; font-family: var(--mono); font-size: 0.8rem; font-weight: 700; width: 100%; }
+    .lb-sec-lbl { font-family: var(--mono); font-size: 0.64rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin: 9px 0 5px; }
+    .toggle-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tog { font-family: var(--mono); font-size: 0.7rem; padding: 3px 7px; border-radius: 2px; border: 1px solid #c5c0b4; background: var(--paper2); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tog.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tog.navy.on { background: var(--navy); border-color: var(--navy); }
+    .elig-summary { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 8px; }
+
+    /* Kanban Pipeline */
+    .kanban-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .kanban-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kanban-grid { grid-template-columns: 1fr; } }
+    .k-col { background: var(--paper2); border: 1px solid var(--rule); border-radius: 3px; padding: 9px; min-height: 140px; }
+    .k-col-hdr { font-family: var(--mono); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .k-card { background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--navy); border-radius: 2px; padding: 8px 9px; margin-bottom: 8px; font-size: 0.8rem; }
+    .k-card.due { border-left-color: var(--red); background: #fff9f9; }
+    .k-card.done { border-left-color: var(--green); }
+    .k-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; font-weight: 800; }
+    .k-actions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .k-actions button { padding: 3px 6px; font-size: 0.69rem; font-family: var(--mono); }
+    .k-note { width: 100%; margin-top: 6px; padding: 4px 6px; font-size: 0.74rem; font-family: var(--sans); }
+
+    /* 1-Page Pilot Spec Sheet */
+    .spec-wrap { max-width: 820px; margin: 0 auto; }
+    .spec-sheet { background: #fff; border: 1px solid var(--ink); border-top: 4px solid var(--ink); border-radius: 2px; padding: 20px 22px; }
+    .spec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .spec-hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; text-align: center; background: var(--paper2); border: 1px solid var(--rule); padding: 10px 6px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .spec-hours { grid-template-columns: repeat(3, 1fr); } }
+    .spec-hours .v { font-family: var(--mono); font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+    .spec-hours .k { font-family: var(--mono); font-size: 0.64rem; color: var(--muted); text-transform: uppercase; }
+    .spec-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 640px) { .spec-two { grid-template-columns: 1fr; } }
+    .spec-box { border: 1px solid var(--rule); background: var(--paper2); padding: 10px 12px; border-radius: 2px; }
+    .spec-box h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; color: var(--navy); letter-spacing: 0.05em; }
+
+    @media print {
+      body { background: #fff !important; }
+      header, .nav, .disclaimer, #view-start, #view-matcher, #view-roadtrip, #view-compare, #view-cp, .no-print { display: none !important; }
+      #view-spec { display: block !important; }
+      .shell { max-width: 100%; padding: 0; }
+      .spec-sheet { border: 1px solid #000; box-shadow: none; }
+    }
   </style>
 </head>
 <body>
@@ -154,15 +208,18 @@
       </div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <button id="headerCartBtn" class="btn">Road-Trip Cart (<span id="hdrCartCount">0</span>)</button>
-      <a href="./concepts/index.html" class="btn-ghost">Original 3 Concepts</a>
+      <span id="hdrEligPill" class="badge ok" style="display:none;">0 Eligible</span>
+      <button id="headerSpecBtn" class="btn-ok">1-Page Spec Sheet</button>
+      <button id="headerCartBtn" class="btn">Pipeline &amp; Cart (<span id="hdrCartCount">0</span>)</button>
+      <a href="./concepts/index.html" class="btn-ghost">Concepts</a>
     </div>
   </header>
 
   <nav class="nav">
     <button class="active" data-view="start">Start</button>
     <button data-view="matcher">Directory (<span id="navDirCount">…</span>)</button>
-    <button data-view="roadtrip">Road-Trip Cart (<span id="tabCartCount">0</span>)</button>
+    <button data-view="roadtrip">Pipeline &amp; Road-Trip (<span id="tabCartCount">0</span>)</button>
+    <button data-view="spec">1-Page Spec Sheet</button>
     <button data-view="compare">Compare (<span id="cmpCount">0</span>)</button>
     <button data-view="cp">Chief Pilot Check-In</button>
   </nav>
@@ -183,8 +240,37 @@
     </div>
   </section>
 
-  <!-- VIEW 1: DIRECTORY & MATCHER -->
+  <!-- VIEW 1: DIRECTORY & MATCHER (v1.1 Option 2 Split Workspace) -->
   <section id="view-matcher" class="view">
+    <div class="dir-workspace">
+      <aside class="logbook-side">
+        <h3><span>My Logbook Snapshot</span><button type="button" class="btn-ghost" id="btnResetPilot" style="padding:2px 6px;font-size:0.65rem;">Reset</button></h3>
+        <div class="lb-grid">
+          <label>Total Time<input id="pTT" type="number" min="0" step="10" /></label>
+          <label>PIC<input id="pPIC" type="number" min="0" step="10" /></label>
+          <label>Multi<input id="pMulti" type="number" min="0" step="5" /></label>
+          <label>IFR<input id="pIFR" type="number" min="0" step="5" /></label>
+          <label>Float<input id="pFloat" type="number" min="0" step="5" /></label>
+          <label>Turbine<input id="pTurbine" type="number" min="0" step="10" /></label>
+        </div>
+        <div class="lb-sec-lbl">Ratings &amp; Docs</div>
+        <div class="toggle-wrap" id="pRatingsWrap"></div>
+        <div class="lb-sec-lbl">Commute &amp; Lifestyle</div>
+        <div class="toggle-wrap" id="pCommuteWrap"></div>
+        <div class="lb-sec-lbl">Hiring Window / Intake</div>
+        <select id="fIntake" style="width:100%;padding:6px 8px;font-size:0.78rem;">
+          <option value="ALL">Any Intake Window</option>
+          <option value="Spring Float">Spring Float / Survey (Jan–Apr)</option>
+          <option value="Fall Ground">Fall Ground Schools (Aug–Nov)</option>
+          <option value="Rolling">Rolling / Year-Round</option>
+        </select>
+        <div class="elig-summary">
+          <span class="badge ok" id="sbEligCount">0 Eligible</span>
+          <span class="badge warn" id="sbCloseCount">0 Within 150h</span>
+        </div>
+        <button type="button" class="btn-ok" id="btnSideSpec" style="width:100%;justify-content:center;margin-top:4px;">Export 1-Page Spec Sheet PDF</button>
+      </aside>
+      <div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <strong>Transport Canada Commercial Operator Directory</strong>
@@ -268,6 +354,7 @@
         </label>
         <label class="field">Sort By
           <select id="fSort">
+            <option value="elig">My Eligibility Match (Best First)</option>
             <option value="fleet">Fleet Size (Largest First)</option>
             <option value="growth">90-Day Fleet Adds (Hiring Signal)</option>
             <option value="name">Operator Name (A–Z)</option>
@@ -281,17 +368,31 @@
     <div style="text-align:center;margin-top:16px;">
       <button id="btnLoadMore" class="btn" style="display:none;">Load More Operators</button>
     </div>
+      </div>
+    </div>
   </section>
 
-  <!-- VIEW 2: ROAD-TRIP CART & MAPS CHECKOUT -->
+  <!-- VIEW 2: APPLICATION PIPELINE & ROAD-TRIP CART -->
   <section id="view-roadtrip" class="view">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <strong>Road-Trip Dispatch Cart → Google Maps &amp; Apple Maps</strong>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-ghost" id="btnPresetNWON">Load NW Ontario Preset</button>
-          <button class="btn-ghost" id="btnClearCart">Clear Cart</button>
+        <div>
+          <strong>Application &amp; 30-Day Follow-Up Pipeline</strong>
+          <div class="meta">Track online applications &amp; hangar drop-ins — flags every 30-day follow-up automatically.</div>
         </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span id="dueBadge" class="badge muted">0 Follow-Ups Due</span>
+          <button class="btn-ghost" id="btnPresetNWON">Load NW Ontario Preset</button>
+          <button class="btn-ghost" id="btnClearCart">Clear All</button>
+        </div>
+      </div>
+      <div id="kanbanBoard" class="kanban-grid"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>Road-Trip Dispatch Cart → Google Maps &amp; Apple Maps</strong>
+        <span class="badge accent">Synced with Saved / Road-Trip Stops</span>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;">
         <label class="field">Starting City / Airport
@@ -303,6 +404,42 @@
       </div>
       <div id="cartList"></div>
       <div id="checkoutArea" class="checkout-box"></div>
+    </div>
+  </section>
+
+
+  <!-- VIEW 2.5: 1-PAGE PILOT SPEC SHEET -->
+  <section id="view-spec" class="view">
+    <div class="spec-wrap">
+      <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong>1-Page Chief Pilot Spec Sheet (Aviation "Easy Apply")</strong>
+          <div class="meta">Standardized 1-page Canadian pilot summary synced from your Logbook Sidebar. Ready for PDF / hangar drop-in printing.</div>
+        </div>
+        <button class="btn-ok" onclick="window.print()">Print / Save 1-Page PDF ↗</button>
+      </div>
+      <div class="card no-print">
+        <div class="grid-5">
+          <label class="field">Pilot Full Name<input id="spName" type="text" placeholder="e.g. Alex Tremblay" /></label>
+          <label class="field">Email / Phone<input id="spContact" type="text" placeholder="alex@example.ca · 514-555-0199" /></label>
+          <label class="field">Current City / Base<input id="spBase" type="text" placeholder="e.g. Montreal, QC (CYUL)" /></label>
+          <label class="field">Availability<select id="spAvail">
+            <option value="READY IMMEDIATELY">Ready Immediately</option>
+            <option value="2 WEEKS NOTICE">2 Weeks Notice</option>
+            <option value="30 DAYS NOTICE">30 Days Notice</option>
+            <option value="SEASONAL / SPRING INTAKE">Seasonal / Spring Intake</option>
+          </select></label>
+          <label class="field">Relocation / Schedule<select id="spReloc">
+            <option value="Willing to Relocate or Rotational">Willing to Relocate or Rotational</option>
+            <option value="Rotational / Commutable Preferred">Rotational / Commutable Preferred</option>
+            <option value="Live-in Base OK">Live-in Base OK</option>
+          </select></label>
+        </div>
+        <label class="field" style="margin-top:10px;">Recent Aircraft / Relevant Experience (1–2 lines)
+          <input id="spNotes" type="text" placeholder="e.g. C172, PA-44 Seminole, C208 ground school; northern winter ops, ramp &amp; dispatch experience." />
+        </label>
+      </div>
+      <div id="specPreview" class="spec-sheet"></div>
     </div>
   </section>
 
@@ -353,13 +490,81 @@ let CART = JSON.parse(localStorage.getItem('canavjobs_cart_v2') || '[]');
 let COMPARE = JSON.parse(localStorage.getItem('canavjobs_cmp_v2') || '[]');
 const STATUS_OVERRIDES = JSON.parse(localStorage.getItem('canavjobs_status_v2') || '{}');
 
+const DEFAULT_PILOT = {
+  tt: 420, pic: 185, multi: 32, ifr: 45, floatH: 0, turbine: 0,
+  ratings: ['CPL', 'Gr1 IFR', 'IATRA', 'Cat 1'],
+  commute: [],
+  name: 'J. SAMPLE', contact: 'pilot@example.ca · Canada', base: 'Ontario / Willing to Relocate',
+  avail: 'READY IMMEDIATELY', reloc: 'Willing to Relocate or Rotational',
+  notes: 'C172, PA-44 Multi-IFR; strong northern winter ops & customer service background.'
+};
+let PILOT = Object.assign({}, DEFAULT_PILOT, JSON.parse(localStorage.getItem('canavjobs_pilot_v1') || '{}'));
+let PIPELINE = JSON.parse(localStorage.getItem('canavjobs_pipeline_v1') || '{}');
+
+const RATING_LIST = ['CPL', 'Gr1 IFR', 'IATRA', 'ATPL', 'Float', 'Instructor', 'Cat 1', 'RAIC'];
+const COMMUTE_LIST = ['Rotational', 'Paid Commute', 'Crew Housing', 'Live-in Base'];
+const STAGES = [
+  { id: 'saved', label: 'Saved / Road-Trip' },
+  { id: 'applied', label: 'Applied' },
+  { id: 'followup', label: '30d Follow-Up' },
+  { id: 'interview', label: 'Interview' }
+];
+
+function savePilot(){ localStorage.setItem('canavjobs_pilot_v1', JSON.stringify(PILOT)); }
+function savePipeline(){ localStorage.setItem('canavjobs_pipeline_v1', JSON.stringify(PIPELINE)); updateCounts(); }
+
+function daysSince(iso){
+  if (!iso) return 0;
+  const ms = Date.now() - new Date(iso).getTime();
+  return Math.max(0, Math.floor(ms / 86400000));
+}
+function todayIso(){ return new Date().toISOString().slice(0,10); }
+
+function ensurePipelineSync(){
+  // Keep Road-Trip Cart items present in PIPELINE
+  CART.forEach(id => {
+    if (!PIPELINE[id]) PIPELINE[id] = { stage: 'saved', appliedDate: '', lastTouch: todayIso(), note: '' };
+  });
+}
+
+function getEligibility(o){
+  const tt = Number(PILOT.tt) || 0;
+  const has = r => (PILOT.ratings || []).includes(r);
+  // Parse explicit numeric minHoursFo if researched, else use Canadian CARs baseline (clearly marked Est.)
+  const explicitFo = o.minHoursFo ? parseInt(String(o.minHoursFo).replace(/[^0-9]/g, ''), 10) : NaN;
+  const isEst = isNaN(explicitFo);
+
+  if (o.subpart === '406'){
+    if (has('Instructor')) return { tier: 0, cls: 'ok', label: '✓ Eligible (Instructor)', gap: 0 };
+    return { tier: 1, cls: 'accent', label: 'Training / FTU', gap: 0 };
+  }
+  const baseMin = !isNaN(explicitFo) ? explicitFo : (o.subpart === '705' ? 1000 : o.subpart === '704' ? 500 : 250);
+  const needsIfr = (o.subpart === '704' || o.subpart === '705');
+  const missingIfr = needsIfr && !has('Gr1 IFR');
+  const gap = Math.max(0, baseMin - tt);
+  const tag = isEst ? 'Est.' : 'Min';
+
+  if (gap === 0 && !missingIfr){
+    return { tier: 0, cls: 'ok', label: `✓ Eligible Now (${tag} ${baseMin}h)`, gap: 0 };
+  }
+  if (gap <= 150 && !missingIfr){
+    const ramp = (o.subpart === '703' || (o.entrySeats||[]).includes('Ramp-to-Flight')) ? ' · Ramp Open' : '';
+    return { tier: 1, cls: 'warn', label: `⏱ ${gap}h Away (${tag} ${baseMin}h${ramp})`, gap };
+  }
+  if (missingIfr && gap <= 150){
+    return { tier: 1, cls: 'warn', label: `Needs Gr1 IFR (${tag} ${baseMin}h)`, gap: gap + 50 };
+  }
+  return { tier: 2, cls: 'muted', label: `${gap}h to ${tag} ${baseMin}h`, gap };
+}
+
 const $ = id => document.getElementById(id);
 function saveCart(){ localStorage.setItem('canavjobs_cart_v2', JSON.stringify(CART)); updateCounts(); }
 function saveCmp(){ localStorage.setItem('canavjobs_cmp_v2', JSON.stringify(COMPARE)); updateCounts(); }
 
 function updateCounts(){
-  $('hdrCartCount').textContent = CART.length;
-  $('tabCartCount').textContent = CART.length;
+  const tracked = new Set([...CART, ...Object.keys(PIPELINE)]).size;
+  $('hdrCartCount').textContent = tracked;
+  $('tabCartCount').textContent = tracked;
   $('cmpCount').textContent = COMPARE.length;
 }
 
@@ -370,12 +575,15 @@ document.querySelectorAll('.nav button').forEach(b => {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     b.classList.add('active');
     $('view-' + b.dataset.view).classList.add('active');
-    if (b.dataset.view === 'roadtrip') renderCart();
+    if (b.dataset.view === 'roadtrip'){ renderKanban(); renderCart(); }
+    if (b.dataset.view === 'spec') renderSpecSheet();
     if (b.dataset.view === 'compare') renderCompare();
     window.scrollTo({top:0, behavior:'instant'});
   };
 });
 $('headerCartBtn').onclick = () => document.querySelector('.nav button[data-view="roadtrip"]').click();
+$('headerSpecBtn').onclick = () => document.querySelector('.nav button[data-view="spec"]').click();
+$('btnSideSpec').onclick = () => document.querySelector('.nav button[data-view="spec"]').click();
 
 // Start Screen
 const START_CATS = [
@@ -472,12 +680,46 @@ function applyFilters(){
     return true;
   });
 
-  if (sort === 'fleet') FILTERED.sort((a,b) => (b.fleetCount||0) - (a.fleetCount||0));
+  const intake = $('fIntake') ? $('fIntake').value : 'ALL';
+  if (intake !== 'ALL'){
+    FILTERED = FILTERED.filter(o => {
+      const txt = [o.intakeWindow||'', (o.missionTypes||[]).join(' '), (o.tags||[]).join(' ')].join(' ').toLowerCase();
+      if (intake === 'Spring Float') return /float|bush|survey|fire|ag|spring/i.test(txt);
+      if (intake === 'Fall Ground') return o.subpart === '704' || o.subpart === '705' || /fall|ground/i.test(txt);
+      return true;
+    });
+  }
+  if ((PILOT.commute || []).length){
+    FILTERED = FILTERED.filter(o => {
+      const hay = [o.rotation||'', o.housingPerDiem||'', (o.tags||[]).join(' ')].join(' ').toLowerCase();
+      return PILOT.commute.every(c => {
+        if (c === 'Rotational') return /14|7\/7|rotat|fifo/i.test(hay);
+        if (c === 'Paid Commute') return /commut|positive|travel/i.test(hay);
+        if (c === 'Crew Housing') return /hous|accomm|crew house/i.test(hay);
+        if (c === 'Live-in Base') return /live-in|base/i.test(hay);
+        return true;
+      });
+    });
+  }
+
+  // Update sidebar & header live eligibility counters
+  let eligN = 0, closeN = 0;
+  OPERATORS.forEach(o => {
+    const e = getEligibility(o);
+    if (e.tier === 0) eligN++;
+    else if (e.tier === 1 && e.cls === 'warn') closeN++;
+  });
+  if ($('sbEligCount')) $('sbEligCount').textContent = `${eligN} Eligible Now`;
+  if ($('sbCloseCount')) $('sbCloseCount').textContent = `${closeN} Within 150h`;
+  if ($('hdrEligPill')){ $('hdrEligPill').style.display = 'inline-flex'; $('hdrEligPill').textContent = `${eligN} Eligible`; }
+
+  if (sort === 'elig') FILTERED.sort((a,b) => getEligibility(a).tier - getEligibility(b).tier || getEligibility(a).gap - getEligibility(b).gap || (b.fleetCount||0) - (a.fleetCount||0));
+  else if (sort === 'fleet') FILTERED.sort((a,b) => (b.fleetCount||0) - (a.fleetCount||0));
   else if (sort === 'growth') FILTERED.sort((a,b) => (b.recent90dAdds||0) - (a.recent90dAdds||0) || (b.fleetCount||0) - (a.fleetCount||0));
   else FILTERED.sort((a,b) => a.name.localeCompare(b.name));
 
   const notice = $('enrichNotice');
-  if ((mission !== 'ALL' || seat !== 'ALL') && FILTERED.length < 15){
+  if ((mission !== 'ALL' || seat !== 'ALL' || (PILOT.commute||[]).length > 0) && FILTERED.length < 15){
     const parts = [];
     if (mission !== 'ALL') parts.push(`Mission/Program: <strong>${mission}</strong>`);
     if (seat !== 'ALL') parts.push(`Seat: <strong>${seat}</strong>`);
@@ -487,7 +729,7 @@ function applyFilters(){
     notice.style.flexWrap = 'wrap';
     notice.style.gap = '10px';
     notice.innerHTML = `<span>Showing <strong>${FILTERED.length}</strong> tagged matches for ${parts.join(' · ')}. More operators will match here as we fill in <code>mission_types</code>, <code>ftu_programs</code>, and <code>direct_ca/direct_fo</code> in the master spreadsheet.</span><button class="btn-ghost" id="btnClearEnrich">Show All ${sub==='ALL'?'1,084':'CARs '+sub} Operators</button>`;
-    $('btnClearEnrich').onclick = () => { $('fMission').value = 'ALL'; $('fSeat').value = 'ALL'; applyFilters(); };
+    $('btnClearEnrich').onclick = () => { $('fMission').value = 'ALL'; $('fSeat').value = 'ALL'; PILOT.commute = []; savePilot(); renderPilotSidebar(); applyFilters(); };
   } else {
     notice.style.display = 'none';
   }
@@ -518,8 +760,9 @@ function renderCards(){
         <span class="badge ${stClass}">${st}</span>
       </div>
       <div class="pill-row">
-        ${o.recent90dAdds > 0 ? `<span class="badge ok">+${o.recent90dAdds} aircraft (90d)</span>` : ''}
-        ${[...(o.missionTypes||[]), ...(o.ftuPrograms||[]), ...(o.tags||[])].filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).map(t => `<span class="badge accent">${t}</span>`).join('')}
+        <span class="badge ${getEligibility(o).cls}">${getEligibility(o).label}</span>
+        ${o.recent90dAdds > 0 ? `<span class="badge ok">+${o.recent90dAdds} AC (90d)</span>` : ''}
+        ${[...(o.missionTypes||[]), ...(o.ftuPrograms||[]), ...(o.tags||[])].filter((v,i,a)=>a.indexOf(v)===i).slice(0,2).map(t => `<span class="badge accent">${t}</span>`).join('')}
       </div>
       <div class="meta" style="color:var(--ink);">${fleetTop}</div>
       <div class="stats">
@@ -528,7 +771,7 @@ function renderCards(){
         <div><div class="v">${o.prov}</div><div class="k">Province</div></div>
       </div>
       <div class="btn-row">
-        <button class="btn-ghost ${inCart?'in-cart':''}" onclick="toggleCart('${o.id}')">${inCart ? '✓ In Road-Trip Cart' : '+ Road-Trip Cart'}</button>
+        <button class="btn-ghost ${PIPELINE[o.id]||inCart?'in-cart':''}" onclick="togglePipeline('${o.id}')">${PIPELINE[o.id] ? '✓ Tracked (' + PIPELINE[o.id].stage + ')' : '+ Track / Cart'}</button>
         <button class="btn" onclick="openProfile('${o.id}')">Profile</button>
         <button class="btn-ghost" onclick="toggleCmp('${o.id}')">${inCmp ? '✓ Compare' : '+ Compare'}</button>
       </div>`;
@@ -888,12 +1131,15 @@ window.copyChecklist = () => {
   alert('Copied ' + ops.length + ' stops to clipboard.');
 };
 $('startOrigin').addEventListener('input', renderCart);
-$('btnClearCart').onclick = () => { CART = []; saveCart(); renderCart(); };
+$('btnClearCart').onclick = () => { CART = []; PIPELINE = {}; saveCart(); savePipeline(); renderKanban(); renderCart(); renderCards(); };
 $('btnPresetNWON').onclick = () => {
   const nwon = OPERATORS.filter(o => o.prov === 'ON' && /thunder bay|sioux lookout|red lake|kenora|dryden|pickle lake/i.test((o.city||'') + ' ' + (o.address||''))).slice(0, 6);
   CART = nwon.map(o => o.id);
+  nwon.forEach((o, idx) => {
+    if (!PIPELINE[o.id]) PIPELINE[o.id] = { stage: idx === 0 ? 'applied' : 'saved', appliedDate: idx === 0 ? todayIso() : '', lastTouch: todayIso(), note: '' };
+  });
   $('startOrigin').value = 'Thunder Bay Airport, ON';
-  saveCart(); renderCart();
+  saveCart(); savePipeline(); renderKanban(); renderCart();
 };
 
 // Compare Table
@@ -931,6 +1177,206 @@ window.setCpStatus = status => {
   applyFilters();
 };
 
+
+// v1.1 Pilot Sidebar, Kanban Pipeline & 1-Page Spec Sheet
+function renderPilotSidebar(){
+  $('pTT').value = PILOT.tt;
+  $('pPIC').value = PILOT.pic;
+  $('pMulti').value = PILOT.multi;
+  $('pIFR').value = PILOT.ifr;
+  $('pFloat').value = PILOT.floatH;
+  $('pTurbine').value = PILOT.turbine;
+
+  $('pRatingsWrap').innerHTML = RATING_LIST.map(r => {
+    const on = (PILOT.ratings||[]).includes(r);
+    return `<button type="button" class="tog ${on?'on':''}" data-rat="${r}">${on?'✓ ':''}${r}</button>`;
+  }).join('');
+  $('pRatingsWrap').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const r = b.dataset.rat;
+    const i = PILOT.ratings.indexOf(r);
+    if (i >= 0) PILOT.ratings.splice(i, 1); else PILOT.ratings.push(r);
+    savePilot(); renderPilotSidebar(); applyFilters();
+  });
+
+  $('pCommuteWrap').innerHTML = COMMUTE_LIST.map(c => {
+    const on = (PILOT.commute||[]).includes(c);
+    return `<button type="button" class="tog navy ${on?'on':''}" data-com="${c}">${on?'✓ ':''}${c}</button>`;
+  }).join('');
+  $('pCommuteWrap').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const c = b.dataset.com;
+    const i = PILOT.commute.indexOf(c);
+    if (i >= 0) PILOT.commute.splice(i, 1); else PILOT.commute.push(c);
+    savePilot(); renderPilotSidebar(); applyFilters();
+  });
+}
+
+[['pTT','tt'],['pPIC','pic'],['pMulti','multi'],['pIFR','ifr'],['pFloat','floatH'],['pTurbine','turbine']].forEach(([id, key]) => {
+  $(id).addEventListener('input', () => {
+    PILOT[key] = Math.max(0, Number($(id).value) || 0);
+    savePilot(); applyFilters();
+  });
+});
+$('fIntake').addEventListener('change', () => { PAGE_LIMIT = 36; applyFilters(); });
+$('btnResetPilot').onclick = () => {
+  PILOT = Object.assign({}, DEFAULT_PILOT, { ratings: [...DEFAULT_PILOT.ratings], commute: [] });
+  $('fIntake').value = 'ALL';
+  savePilot(); renderPilotSidebar(); applyFilters();
+};
+
+window.togglePipeline = id => {
+  if (PIPELINE[id]){
+    delete PIPELINE[id];
+    const ci = CART.indexOf(id);
+    if (ci >= 0) CART.splice(ci, 1);
+  } else {
+    PIPELINE[id] = { stage: 'saved', appliedDate: '', lastTouch: todayIso(), note: '' };
+    if (!CART.includes(id)) CART.push(id);
+  }
+  saveCart(); savePipeline(); renderCards();
+};
+
+window.setPipeStage = (id, stage) => {
+  if (!PIPELINE[id]) PIPELINE[id] = { stage, appliedDate: '', lastTouch: todayIso(), note: '' };
+  PIPELINE[id].stage = stage;
+  if (stage === 'applied' && !PIPELINE[id].appliedDate) PIPELINE[id].appliedDate = todayIso();
+  PIPELINE[id].lastTouch = todayIso();
+  savePipeline(); renderKanban(); renderCards();
+};
+
+window.logFollowUp = id => {
+  if (!PIPELINE[id]) return;
+  PIPELINE[id].lastTouch = todayIso();
+  if (PIPELINE[id].stage === 'followup') PIPELINE[id].stage = 'applied';
+  savePipeline(); renderKanban();
+};
+
+window.updatePipeNote = (id, val) => {
+  if (!PIPELINE[id]) return;
+  PIPELINE[id].note = val;
+  savePipeline();
+};
+
+window.removePipe = id => {
+  delete PIPELINE[id];
+  const ci = CART.indexOf(id);
+  if (ci >= 0) CART.splice(ci, 1);
+  saveCart(); savePipeline(); renderKanban(); renderCart(); renderCards();
+};
+
+function renderKanban(){
+  ensurePipelineSync();
+  const board = $('kanbanBoard');
+  if (!board) return;
+  let dueCount = 0;
+
+  // Auto-flag applied items >= 30 days old into followup display check
+  const entries = Object.entries(PIPELINE).map(([id, p]) => {
+    const op = OPERATORS.find(o => o.id === id);
+    if (!op) return null;
+    const d = daysSince(p.lastTouch || p.appliedDate);
+    const isDue = (p.stage === 'applied' && d >= 30) || p.stage === 'followup';
+    if (isDue) dueCount++;
+    const effStage = (p.stage === 'applied' && d >= 30) ? 'followup' : p.stage;
+    return { id, p, op, d, isDue, effStage };
+  }).filter(Boolean);
+
+  const dueEl = $('dueBadge');
+  if (dueEl){
+    dueEl.className = 'badge ' + (dueCount > 0 ? 'warn' : 'muted');
+    dueEl.textContent = `${dueCount} Follow-Up${dueCount===1?'':'s'} Due`;
+  }
+
+  board.innerHTML = STAGES.map(st => {
+    const colItems = entries.filter(x => x.effStage === st.id);
+    const hdrColor = st.id === 'followup' ? 'var(--red)' : (st.id === 'interview' ? 'var(--green)' : 'var(--muted)');
+    return `<div class="k-col">
+      <div class="k-col-hdr" style="color:${hdrColor};"><span>${st.label}</span><span>${colItems.length}</span></div>
+      ${colItems.length ? colItems.map(x => {
+        const left = Math.max(0, 30 - x.d);
+        const sub = x.effStage === 'applied' ? `Follow-up in ${left}d` : (x.effStage === 'followup' ? `30d Follow-Up Due!` : `${x.op.prov} · CARs ${x.op.subpart}`);
+        return `<div class="k-card ${x.isDue?'due':''} ${st.id==='interview'?'done':''}">
+          <div class="k-card-top">
+            <span style="cursor:pointer;text-decoration:underline;" onclick="openProfile('${x.id}')">${x.op.name}</span>
+            <button class="btn-ghost" style="padding:1px 5px;font-size:0.65rem;" onclick="removePipe('${x.id}')">×</button>
+          </div>
+          <div class="meta" style="margin-top:2px;${x.isDue?'color:var(--red);font-weight:700;':''}">${sub}</div>
+          <input class="k-note" type="text" value="${(x.p.note||'').replace(/"/g,'&quot;')}" placeholder="Notes (CP name, drop-in date)…" onchange="updatePipeNote('${x.id}', this.value)" />
+          <div class="k-actions">
+            ${st.id !== 'applied' ? `<button class="btn-ghost" onclick="setPipeStage('${x.id}','applied')">Applied</button>` : ''}
+            ${st.id === 'followup' ? `<button class="btn-ok" onclick="logFollowUp('${x.id}')">✓ Followed Up</button>` : `<button class="btn-ghost" onclick="setPipeStage('${x.id}','followup')">30d Due</button>`}
+            ${st.id !== 'interview' ? `<button class="btn-ghost" onclick="setPipeStage('${x.id}','interview')">Interview</button>` : ''}
+          </div>
+        </div>`;
+      }).join('') : `<div class="meta" style="padding:8px 2px;">No operators here yet.</div>`}
+    </div>`;
+  }).join('');
+}
+
+function renderSpecSheet(){
+  $('spName').value = PILOT.name || '';
+  $('spContact').value = PILOT.contact || '';
+  $('spBase').value = PILOT.base || '';
+  $('spAvail').value = PILOT.avail || 'READY IMMEDIATELY';
+  $('spReloc').value = PILOT.reloc || 'Willing to Relocate or Rotational';
+  $('spNotes').value = PILOT.notes || '';
+
+  const eligOps = OPERATORS.filter(o => getEligibility(o).tier === 0).slice(0, 4).map(o => `${o.name} (${o.prov})`).join(' · ');
+  $('specPreview').innerHTML = `
+    <div class="spec-head">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--red);letter-spacing:0.06em;">CANADIAN PILOT SPEC SHEET · CANAVJOBS STANDARD FORMAT</div>
+        <h2 style="margin:3px 0 2px;font-size:1.35rem;letter-spacing:-0.01em;">${(PILOT.name || 'CANADIAN COMMERCIAL PILOT').toUpperCase()}</h2>
+        <div class="meta" style="color:var(--ink);">${PILOT.contact || ''} · Base: ${PILOT.base || 'Canada'}</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="badge accent">${PILOT.avail || 'READY IMMEDIATELY'}</span>
+        <div class="meta" style="margin-top:4px;">${PILOT.reloc || ''}</div>
+      </div>
+    </div>
+
+    <div class="spec-hours">
+      <div><div class="v">${PILOT.tt}</div><div class="k">Total Time</div></div>
+      <div><div class="v">${PILOT.pic}</div><div class="k">PIC</div></div>
+      <div><div class="v">${PILOT.multi}</div><div class="k">Multi</div></div>
+      <div><div class="v">${PILOT.ifr}</div><div class="k">IFR</div></div>
+      <div><div class="v">${PILOT.floatH}</div><div class="k">Float</div></div>
+      <div><div class="v">${PILOT.turbine}</div><div class="k">Turbine</div></div>
+    </div>
+
+    <div class="spec-two">
+      <div class="spec-box">
+        <h4>Licences, Ratings &amp; Documents</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          ${(PILOT.ratings||[]).length ? PILOT.ratings.map(r => `<span class="badge ok">✓ ${r}</span>`).join('') : '<span class="meta">None selected</span>'}
+        </div>
+      </div>
+      <div class="spec-box">
+        <h4>Schedule &amp; Relocation Preferences</h4>
+        <div style="font-size:0.82rem;font-weight:600;">${PILOT.reloc || 'Flexible'}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;">
+          ${(PILOT.commute||[]).length ? PILOT.commute.map(c => `<span class="badge accent">${c}</span>`).join('') : '<span class="meta">Open to Live-in or Rotational</span>'}
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-box" style="margin-bottom:10px;">
+      <h4>Aircraft Flown &amp; Operational Notes</h4>
+      <div style="font-size:0.84rem;color:var(--ink);">${PILOT.notes || '—'}</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.68rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:8px;">
+      <span>Generated via CanAvJobs · Standardized Chief Pilot 1-Page Summary</span>
+      <span>Updated ${todayIso()}</span>
+    </div>`;
+}
+
+[['spName','name'],['spContact','contact'],['spBase','base'],['spAvail','avail'],['spReloc','reloc'],['spNotes','notes']].forEach(([id, key]) => {
+  $(id).addEventListener(id.startsWith('spA') || id.startsWith('spR') ? 'change' : 'input', () => {
+    PILOT[key] = $(id).value;
+    savePilot(); renderSpecSheet();
+  });
+});
+
 // Boot: load live Transport Canada CCAR JSON
 fetch('./data/operators.json').then(r => r.json()).then(d => {
   OPERATORS = d.operators || [];
@@ -942,10 +1388,15 @@ fetch('./data/operators.json').then(r => r.json()).then(d => {
     COMPARE = [OPERATORS[0].id, OPERATORS[1].id];
     saveCmp();
   }
+  renderPilotSidebar();
   updateCounts();
   renderStart();
   applyFilters();
   populateCpSelect();
+  const h = (location.hash || '').replace('#', '');
+  if (h && document.querySelector(`.nav button[data-view="${h}"]`)){
+    document.querySelector(`.nav button[data-view="${h}"]`).click();
+  }
 });
 </script>
 </body>
