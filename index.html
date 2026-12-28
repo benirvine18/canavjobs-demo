@@ -128,7 +128,18 @@
 
     .modal-bg { position: fixed; inset: 0; background: rgba(20,25,35,0.58); display: none; place-items: center; padding: 16px; z-index: 40; }
     .modal-bg.open { display: grid; }
-    .modal { background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; max-width: 640px; width: 100%; padding: 20px; max-height: 88vh; overflow: auto; }
+    .modal { background: var(--paper); border: 1px solid var(--ink); border-top: 4px solid var(--red); border-radius: 3px; max-width: 780px; width: 100%; padding: 20px 22px; max-height: 90vh; overflow: auto; }
+    .prof-sec { border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); margin-bottom: 12px; overflow: hidden; }
+    .prof-sec-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; background: var(--paper2); border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); }
+    .prof-sec-body { padding: 12px; }
+    .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+    .kv { background: var(--paper2); border: 1px solid var(--rule); border-radius: 2px; padding: 8px 10px; }
+    .kv .k { font-family: var(--mono); font-size: 0.65rem; text-transform: uppercase; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; }
+    .kv .v { font-family: var(--mono); font-size: 0.84rem; font-weight: 800; color: var(--ink); margin-top: 3px; }
+    .kv .v.pending { color: var(--muted); font-weight: 600; font-style: italic; font-size: 0.77rem; }
+    .fleet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-top: 8px; }
+    .fleet-row { font-family: var(--mono); font-size: 0.78rem; padding: 6px 9px; background: var(--paper2); border: 1px solid var(--rule); border-radius: 2px; }
+    .verify-strip { background: #eef2f7; border: 1px solid #cbd5e1; border-left: 4px solid var(--navy); border-radius: 3px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .disclaimer { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 12px; }
   </style>
 </head>
@@ -549,34 +560,169 @@ window.toggleCmp = id => {
   saveCmp(); renderCards();
 };
 
+window.jumpToChiefPilot = id => {
+  $('modalBg').classList.remove('open');
+  document.querySelector('.nav button[data-view="cp"]').click();
+  if ($('cpSelect')) $('cpSelect').value = id;
+  if ($('cpFeedback')) $('cpFeedback').textContent = '';
+};
+
+window.toggleAnonForm = id => {
+  const box = document.getElementById('anonFormBox');
+  if (!box) return;
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+};
+
+window.submitAnonDemo = (e, name) => {
+  e.preventDefault();
+  const msg = document.getElementById('anonMsg');
+  if (msg) msg.textContent = `✓ Saved locally (demo). Once Supabase is live, structured numbers for ${name} publish automatically at n ≥ 3 reports.`;
+};
+
 window.openProfile = id => {
   const o = OPERATORS.find(x => x.id === id);
   if (!o) return;
   const st = getStatus(o);
-  $('modalContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-      <div>
-        <div style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;">CARs ${o.subpart} (${o.subpartSource || 'TC CCAR'})</div>
-        <h2 style="margin:2px 0 4px;">${o.name}</h2>
-        <div class="meta">${o.address || o.primaryBase}</div>
+  const stClass = st === 'HIRING' ? 'ok' : (st === 'POOLING' ? 'warn' : 'muted');
+  const isFTU = o.subpart === '406';
+  const valOr = (v, fallback='Pending Research') => (v != null && String(v).trim() !== '') ? `<div class="v">${v}</div>` : `<div class="v pending">${fallback}</div>`;
+  const missions = (o.missionTypes && o.missionTypes.length) ? o.missionTypes : (o.ftuPrograms && o.ftuPrograms.length ? o.ftuPrograms : []);
+  const seats = (o.entrySeats && o.entrySeats.length) ? o.entrySeats : [];
+  const engines = (o.engineTypes && o.engineTypes.length) ? o.engineTypes.join(', ') : 'See CCAR';
+  const gMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || o.primaryBase)}`;
+  const aMap = `https://maps.apple.com/?q=${encodeURIComponent(o.address || o.primaryBase)}`;
+
+  const sec5Html = isFTU ? `
+    <div class="prof-sec">
+      <div class="prof-sec-hdr">
+        <span>5. FTU Rates &amp; Training (Structured · n ≥ 3)</span>
+        <button class="btn-ghost" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleAnonForm('${o.id}')">Trained here? Add rates</button>
       </div>
-      <button class="btn-ghost" onclick="document.getElementById('modalBg').classList.remove('open')">Close</button>
-    </div>
-    <hr style="border:none;border-top:1px solid var(--rule);margin:12px 0;" />
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
-      <div class="card" style="margin:0;padding:10px;"><div class="meta">ACTIVE FLEET</div><strong>${o.fleetCount} aircraft</strong></div>
-      <div class="card" style="margin:0;padding:10px;"><div class="meta">90-DAY ADDS</div><strong>${o.recent90dAdds > 0 ? '+'+o.recent90dAdds+' tails' : '0'}</strong></div>
-      <div class="card" style="margin:0;padding:10px;"><div class="meta">HIRING STATUS</div><strong>${st}</strong></div>
-    </div>
-    <strong>Registered Fleet Breakdown (Transport Canada CCAR)</strong>
-    <ul style="margin:6px 0 12px;padding-left:18px;font-size:0.86rem;">${(o.fleet||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
-    ${(o.recent90dSample && o.recent90dSample.length) ? `<strong>Recent 90-Day Registrations (Fleet Growth Radar)</strong><ul style="margin:6px 0 12px;padding-left:18px;font-family:var(--mono);font-size:0.78rem;">${o.recent90dSample.map(r=>`<li>${r}</li>`).join('')}</ul>` : ''}
-    ${(o.bases && o.bases.length) ? `<strong>Registered Bases</strong><div class="meta" style="margin:4px 0 12px;">${o.bases.join(' · ')}</div>` : ''}
-    <div class="meta">Pay / Bond / Upgrade data: awaiting Chief Pilot verification or n ≥ 3 pilot quorum.</div>
-    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-      <button class="btn-ok" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Add to Road-Trip Cart'}</button>
-      <a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || o.primaryBase)}">Open Address in Google Maps ↗</a>
+      <div class="prof-sec-body">
+        <div class="kv-grid">
+          <div class="kv"><div class="k">C172 Dual Wet</div>${valOr(o.ftuC172DualCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Multi Dual Wet</div>${valOr(o.ftuMultiDualCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Instructor Rate</div>${valOr(o.instructorRateCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">0 → CPL Estimate</div>${valOr(o.cplEstCad, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Sim / Redbird</div>${valOr(o.simType, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Instructor Hire Path</div>${valOr(o.hiringInstructors, 'Pending Research')}</div>
+        </div>
+        <div id="anonFormBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);">
+          <form onsubmit="submitAnonDemo(event,'${o.name.replace(/'/g,"\\'")}')" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end;">
+            <label class="field">C172 Dual ($/hr)<input type="number" placeholder="e.g. 265" /></label>
+            <label class="field">Multi Dual ($/hr)<input type="number" placeholder="e.g. 460" /></label>
+            <label class="field">Instructor ($/hr)<input type="number" placeholder="e.g. 85" /></label>
+            <button type="submit" class="btn">Submit Numbers</button>
+          </form>
+          <div id="anonMsg" class="meta" style="color:var(--green);margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>` : `
+    <div class="prof-sec">
+      <div class="prof-sec-hdr">
+        <span>5. Pay, Bonds &amp; Schedule (Structured · n ≥ 3 Quorum)</span>
+        <button class="btn-ghost" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleAnonForm('${o.id}')">Flown here? Add anonymous numbers</button>
+      </div>
+      <div class="prof-sec-body">
+        <div class="kv-grid">
+          <div class="kv"><div class="k">FO Pay (CAD/yr)</div>${valOr(o.foPayCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">CA Pay (CAD/yr)</div>${valOr(o.caPayCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Training Bond</div>${valOr(o.bondCad ? '$'+o.bondCad + (o.bondMonths?' / '+o.bondMonths+'m':'') : '', 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Avg Upgrade Time</div>${valOr(o.upgradeMonths ? o.upgradeMonths+' mos' : '', 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Rotation / Sched</div>${valOr(o.rotation, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Maint / Sched (1–5)</div>${valOr(o.ratingScore, 'Needs 3+ reports')}</div>
+        </div>
+        <div id="anonFormBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);">
+          <form onsubmit="submitAnonDemo(event,'${o.name.replace(/'/g,"\\'")}')" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;">
+            <label class="field">FO Pay (CAD)<input type="number" placeholder="e.g. 55000" /></label>
+            <label class="field">CA Pay (CAD)<input type="number" placeholder="e.g. 95000" /></label>
+            <label class="field">Bond ($ CAD)<input type="number" placeholder="0 if none" /></label>
+            <label class="field">Rotation<input type="text" placeholder="e.g. 14/14" /></label>
+            <button type="submit" class="btn">Submit Numbers</button>
+          </form>
+          <div id="anonMsg" class="meta" style="color:var(--green);margin-top:6px;"></div>
+        </div>
+      </div>
     </div>`;
+
+  $('modalContent').innerHTML = `
+    <!-- 1. HEADER & STATUS -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;">CARs ${o.subpart} (${o.subpartSource || 'TC CCAR'})</span>
+          <span class="badge ${stClass}">${st}</span>
+          <span class="badge muted">Verified: ${o.lastVerified || 'Unverified'}</span>
+        </div>
+        <h2 style="margin:2px 0 4px;font-size:1.25rem;">${o.name}</h2>
+        <div class="meta">Callsign: ${o.callsign || 'Pending Research'} · HQ: ${o.primaryBase || o.prov}</div>
+      </div>
+      <button class="btn-ghost" onclick="document.getElementById('modalBg').classList.remove('open')">Close ✕</button>
+    </div>
+
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="btn-ok" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Add to Road-Trip Cart'}</button>
+      <button class="btn-ghost" onclick="toggleCmp('${o.id}');openProfile('${o.id}')">${COMPARE.includes(o.id)?'✓ In Compare':'+ Compare'}</button>
+      <a class="btn-ghost" target="_blank" rel="noopener" href="${gMap}">Google Maps ↗</a>
+      <a class="btn-ghost" target="_blank" rel="noopener" href="${aMap}">Apple Maps ↗</a>
+    </div>
+
+    <!-- 2. BASES & HOW TO APPLY -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr"><span>2. Bases &amp; How to Apply</span><span class="meta">${o.prov}</span></div>
+      <div class="prof-sec-body">
+        <div class="kv-grid">
+          <div class="kv" style="grid-column:span 2;"><div class="k">HQ Street Address (TC CCAR)</div><div class="v" style="font-size:0.8rem;">${o.address || o.primaryBase}</div></div>
+          <div class="kv"><div class="k">Registered Bases</div><div class="v" style="font-size:0.79rem;">${(o.bases && o.bases.length) ? o.bases.join(' · ') : (o.primaryBase || 'Pending Research')}</div></div>
+          <div class="kv"><div class="k">Careers / Apply Page</div>${o.careersUrl ? `<div class="v"><a href="${o.careersUrl}" target="_blank" rel="noopener">Open Careers ↗</a></div>` : `<div class="v pending">Pending Research</div>`}</div>
+          <div class="kv"><div class="k">Application Method</div>${valOr(o.applyMethod, 'Pending Research')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. LIVE FLEET & 90-DAY GROWTH RADAR -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr"><span>3. Live Fleet &amp; 90-Day Growth Radar (TC CCAR)</span><span class="meta">${o.fleetCount} active aircraft</span></div>
+      <div class="prof-sec-body">
+        <div class="kv-grid" style="margin-bottom:8px;">
+          <div class="kv"><div class="k">Active Fleet</div><div class="v">${o.fleetCount} aircraft</div></div>
+          <div class="kv"><div class="k">90-Day Fleet Adds</div><div class="v" style="color:${o.recent90dAdds>0?'var(--green)':'var(--ink)'};">${o.recent90dAdds > 0 ? '+'+o.recent90dAdds+' tails' : '0'}</div></div>
+          <div class="kv"><div class="k">Engine Mix</div><div class="v" style="font-size:0.78rem;">${engines}</div></div>
+        </div>
+        <div class="fleet-grid">${(o.fleet||[]).map(f=>`<div class="fleet-row">${f}</div>`).join('')}</div>
+        ${(o.recent90dSample && o.recent90dSample.length) ? `<div style="margin-top:10px;"><div class="meta" style="font-weight:700;color:var(--green);margin-bottom:4px;">RECENT 90-DAY REGISTRATIONS</div><div class="fleet-grid">${o.recent90dSample.map(r=>`<div class="fleet-row" style="border-color:var(--green-bd);background:var(--green-bg);">${r}</div>`).join('')}</div></div>` : ''}
+      </div>
+    </div>
+
+    <!-- 4. OPERATIONS, ENTRY PATHS & MINIMUMS -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr"><span>4. Operations, Entry Paths &amp; Hiring Minimums</span><span class="meta">CARs ${o.subpart}</span></div>
+      <div class="prof-sec-body">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          ${missions.length ? missions.map(m=>`<span class="badge accent">${m}</span>`).join('') : `<span class="badge muted">${isFTU?'Training Programs':'Mission Sub-Types'}: Pending Research</span>`}
+          ${seats.length ? seats.map(s=>`<span class="badge ok">${s}</span>`).join('') : `<span class="badge muted">Seat Entry (Direct CA / FO): Pending Research</span>`}
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">FO Min Hours (TT)</div>${valOr(o.minHoursFo, 'Pending Research')}</div>
+          <div class="kv"><div class="k">CA Min Hours (TT)</div>${valOr(o.minHoursCa, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Multi / IFR / Float</div>${valOr(o.reqRatings, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Exams (IATRA / ATPL)</div>${valOr(o.reqExams, 'Pending Research')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. PAY / BONDS / FTU RATES -->
+    ${sec5Html}
+
+    <!-- 6. MANAGER VERIFICATION STRIP -->
+    <div class="verify-strip">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--navy);text-transform:uppercase;">6. Chief Pilot / Ops Manager Verification</div>
+        <div style="font-size:0.82rem;color:var(--ink);font-weight:600;margin-top:2px;">Work at ${o.name}? Claim &amp; update hiring status and minimums in 1 click.</div>
+      </div>
+      <button class="btn" onclick="jumpToChiefPilot('${o.id}')">Claim &amp; Update (1-Click) →</button>
+    </div>
+  `;
   $('modalBg').classList.add('open');
 };
 
