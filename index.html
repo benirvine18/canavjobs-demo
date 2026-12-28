@@ -209,6 +209,71 @@
     }
     .wing-seg button:last-child { border-right: none; }
     .wing-seg button.on { background: var(--ink); color: #fff; }
+  
+    /* Mobile collapsible drawers (desktop always open) */
+    .mob-toggle-bar { display: none; }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    @media (max-width: 720px) {
+      .shell { padding: 10px 12px 56px; }
+      header { padding: 8px 0 10px; gap: 8px; align-items: center; }
+      .logo { gap: 9px; }
+      .logo-mark { width: 32px; height: 32px; font-size: 0.78rem; }
+      h1 { font-size: 1.12rem; }
+      .sub { font-size: 0.64rem; line-height: 1.25; }
+      /* Keep mobile header compact — nav tabs already cover Spec Sheet & Pipeline */
+      .hdr-actions .hide-mob { display: none !important; }
+      .hdr-actions { gap: 6px; }
+
+      /* Single-row horizontally scrollable tab bar on phone */
+      .nav {
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; gap: 0; margin: 0 -12px 12px; padding: 0 12px;
+      }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav button { white-space: nowrap; flex-shrink: 0; padding: 9px 11px; font-size: 0.79rem; }
+
+      /* Start Screen compact & zero overflow */
+      .start-hero { padding: 4px 0 10px; gap: 8px; }
+      .start-hero h2 { font-size: 1.28rem; }
+      .start-hero p { font-size: 0.8rem; }
+      .start-hero .btn { width: 100%; justify-content: center; }
+      .start-grid { grid-template-columns: 1fr; gap: 10px; }
+      .start-tile { padding: 12px 13px; gap: 8px; }
+      .wing-bar { padding: 10px 11px; gap: 8px; margin-bottom: 10px; }
+      .wing-seg { width: 100%; display: flex; }
+      .wing-seg button { flex: 1; padding: 8px 5px; font-size: 0.7rem; text-align: center; white-space: nowrap; }
+      .start-cta { padding: 11px 12px; }
+      .start-cta .btn-ok { width: 100%; justify-content: center; }
+
+      /* Collapsible Logbook & Filters on phone so operator cards show right away */
+      .mob-toggle-bar {
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        width: 100%; background: transparent; border: none; padding: 0; cursor: pointer;
+        color: var(--ink); text-align: left; font-family: var(--mono); font-size: 0.74rem; font-weight: 800;
+      }
+      .logbook-side { padding: 10px 12px; }
+      .logbook-side h3.desk-only { display: none; }
+      .logbook-side.mob-collapsed .lb-body { display: none; }
+      .logbook-side .lb-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+
+      .dir-filters.mob-collapsed .extra-filters { display: none; }
+      .op-grid { grid-template-columns: 1fr; gap: 10px; }
+      .op-card { padding: 12px 13px; }
+      .btn-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+
+      /* Prevent iOS Safari auto-zoom on form focus */
+      input, select { font-size: 16px; }
+      .lb-grid input { font-size: 15px; }
+
+      /* Modals & Profile sheets on phone */
+      .modal-bg { padding: 8px; }
+      .modal { padding: 14px 14px; max-height: 94vh; }
+      .kv-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .kv[style*="span 2"] { grid-column: span 2 !important; }
+      .fleet-grid { grid-template-columns: 1fr; }
+      .spec-sheet { padding: 14px 13px; }
+    }
   </style>
 </head>
 <body>
@@ -221,11 +286,11 @@
         <div class="sub" id="dataStamp">LOADING LIVE TRANSPORT CANADA CCAR DIRECTORY…</div>
       </div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+    <div class="hdr-actions">
       <span id="hdrEligPill" class="badge ok" style="display:none;">0 Eligible</span>
-      <button id="headerSpecBtn" class="btn-ok">1-Page Spec Sheet</button>
-      <button id="headerCartBtn" class="btn">Pipeline &amp; Cart (<span id="hdrCartCount">0</span>)</button>
-      <a href="./concepts/index.html" class="btn-ghost">Concepts</a>
+      <button id="headerSpecBtn" class="btn-ok hide-mob">1-Page Spec Sheet</button>
+      <button id="headerCartBtn" class="btn hide-mob">Pipeline &amp; Cart (<span id="hdrCartCount">0</span>)</button>
+      <a href="./concepts/index.html" class="btn-ghost hide-mob">Concepts</a>
     </div>
   </header>
 
@@ -253,8 +318,8 @@
         <div style="font-size:0.83rem;color:var(--muted);">Separate Fixed-Wing and Rotorcraft operators across the Start Screen, Directory &amp; Eligibility Matcher.</div>
       </div>
       <div class="wing-seg" id="startWingSeg">
-        <button type="button" class="on" data-wing="FIXED">✈ Fixed-Wing (<span id="cntFixed">…</span>)</button>
-        <button type="button" data-wing="ROTOR">🚁 Rotorcraft (<span id="cntRotor">…</span>)</button>
+        <button type="button" class="on" data-wing="FIXED">Fixed-Wing (<span id="cntFixed">…</span>)</button>
+        <button type="button" data-wing="ROTOR">Rotorcraft (<span id="cntRotor">…</span>)</button>
         <button type="button" data-wing="ALL">All (<span id="cntAllWing">…</span>)</button>
       </div>
     </div>
@@ -268,8 +333,13 @@
   <!-- VIEW 1: DIRECTORY & MATCHER (v1.1 Option 2 Split Workspace) -->
   <section id="view-matcher" class="view">
     <div class="dir-workspace">
-      <aside class="logbook-side">
-        <h3><span>My Logbook Snapshot</span><button type="button" class="btn-ghost" id="btnResetPilot" style="padding:2px 6px;font-size:0.65rem;">Reset</button></h3>
+      <aside class="logbook-side mob-collapsed" id="logbookSide">
+        <button type="button" class="mob-toggle-bar" id="btnMobLogbook">
+          <span id="mobLogbookSummary">MY HOURS: 420h TT · 185h PIC · Gr1 IFR</span>
+          <span class="badge accent" id="mobLogbookCaret" style="white-space:nowrap;flex-shrink:0;">Edit ▾</span>
+        </button>
+        <h3 class="desk-only"><span>My Logbook Snapshot</span><button type="button" class="btn-ghost" id="btnResetPilot" style="padding:2px 6px;font-size:0.65rem;">Reset</button></h3>
+        <div class="lb-body">
         <div class="lb-grid">
           <label>Total Time<input id="pTT" type="number" min="0" step="10" /></label>
           <label>PIC<input id="pPIC" type="number" min="0" step="10" /></label>
@@ -294,17 +364,31 @@
           <span class="badge warn" id="sbCloseCount">0 Within 150h</span>
         </div>
         <button type="button" class="btn-ok" id="btnSideSpec" style="width:100%;justify-content:center;margin-top:4px;">Export 1-Page Spec Sheet PDF</button>
+        </div>
       </aside>
       <div>
-    <div class="card">
+    <div class="card dir-filters mob-collapsed" id="dirFilterCard">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <strong>Transport Canada Commercial Operator Directory</strong>
-        <span id="matchSummary" class="badge ok">Loading…</span>
+        <strong>TC Commercial Directory</strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span id="matchSummary" class="badge ok">Loading…</span>
+          <button type="button" class="btn-ghost mob-toggle-bar" id="btnMobFilters" style="width:auto;padding:4px 8px;border:1px solid #bfb9ac;border-radius:3px;white-space:nowrap;flex-shrink:0;">Filters ▾</button>
+        </div>
       </div>
-      <div class="grid-5">
+      <div class="grid-5" style="margin-bottom:8px;">
         <label class="field">Search Name / Aircraft / City
           <input id="fSearch" type="text" placeholder="e.g. PC-12, King Air, Jazz, Sioux Lookout" />
         </label>
+        <label class="field">Aircraft Category
+          <select id="fWing">
+            <option value="FIXED">Fixed-Wing (Aeroplane)</option>
+            <option value="ROTOR">Rotorcraft (Helicopter)</option>
+            <option value="BOTH">Mixed Fleet Only (Both)</option>
+            <option value="ALL">All Categories</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-5 extra-filters">
         <label class="field">Province / Territory
           <select id="fProv">
             <option value="ALL">All Canada (13)</option>
@@ -321,14 +405,6 @@
             <option value="NT">Northwest Territories (NT)</option>
             <option value="YT">Yukon (YT)</option>
             <option value="NU">Nunavut (NU)</option>
-          </select>
-        </label>
-        <label class="field">Aircraft Category
-          <select id="fWing">
-            <option value="FIXED">Fixed-Wing (Aeroplane)</option>
-            <option value="ROTOR">Rotorcraft (Helicopter)</option>
-            <option value="BOTH">Mixed Fleet Only (Both)</option>
-            <option value="ALL">All Categories</option>
           </select>
         </label>
         <label class="field">CARs Subpart (CCAR Inferred)
@@ -791,6 +867,7 @@ function applyFilters(){
     else if (e.tier === 1 && e.cls === 'warn') closeN++;
   });
   if ($('sbEligCount')) $('sbEligCount').textContent = `${eligN} Eligible Now`;
+  if ($('mobLogbookSummary')) $('mobLogbookSummary').textContent = `MY HOURS: ${PILOT.tt}h TT · ${PILOT.pic}h PIC · ${(PILOT.ratings||[]).slice(0,2).join(' ')}`;
   if ($('sbCloseCount')) $('sbCloseCount').textContent = `${closeN} Within 150h`;
   if ($('hdrEligPill')){ $('hdrEligPill').style.display = 'inline-flex'; $('hdrEligPill').textContent = `${eligN} Eligible`; }
 
@@ -1300,6 +1377,16 @@ function renderPilotSidebar(){
   });
 });
 $('fIntake').addEventListener('change', () => { PAGE_LIMIT = 36; applyFilters(); });
+if ($('btnMobLogbook')) $('btnMobLogbook').onclick = () => {
+  const el = $('logbookSide');
+  el.classList.toggle('mob-collapsed');
+  $('mobLogbookCaret').textContent = el.classList.contains('mob-collapsed') ? 'Edit ▾' : 'Done ▴';
+};
+if ($('btnMobFilters')) $('btnMobFilters').onclick = () => {
+  const el = $('dirFilterCard');
+  el.classList.toggle('mob-collapsed');
+  $('btnMobFilters').textContent = el.classList.contains('mob-collapsed') ? 'Filters ▾' : 'Hide ▴';
+};
 $('btnResetPilot').onclick = () => {
   PILOT = Object.assign({}, DEFAULT_PILOT, { ratings: [...DEFAULT_PILOT.ratings], commute: [] });
   $('fIntake').value = 'ALL';
