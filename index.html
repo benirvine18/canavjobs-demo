@@ -422,6 +422,23 @@
     }
     .pilot-hrs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
     @media (max-width: 720px) { .pilot-hrs-grid { grid-template-columns: repeat(2, 1fr); } }
+    .elig-filter-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin: 0 0 10px; padding: 7px 9px; background: var(--paper2);
+      border: 1px solid var(--rule); border-radius: 5px;
+    }
+    .elig-filter-bar .ef-lbl {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 800; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.04em; margin-right: 2px;
+    }
+    .ef-btn {
+      border: 1px solid var(--rule); background: #fff; color: var(--ink);
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .ef-btn.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ef-btn.on-ok { background: var(--green); color: #fff; border-color: var(--green); }
+    .ef-btn.on-warn { background: #b45309; color: #fff; border-color: #b45309; }
   </style>
 </head>
 <body>
@@ -435,7 +452,7 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <span id="hdrEligPill" class="badge ok" style="display:none;">0 Eligible</span>
+      <button id="hdrEligPill" type="button" class="badge ok" style="display:none;cursor:pointer;border:1px solid var(--green-bd);" title="Show eligible operators in Directory">0 Eligible</button>
       <button id="headerSpecBtn" class="btn-ok hide-mob">Pilot Info</button>
       <button id="headerCartBtn" class="btn hide-mob">Pipeline &amp; Cart (<span id="hdrCartCount">0</span>)</button>
       <a href="./concepts/index.html" class="btn-ghost hide-mob">Concepts</a>
@@ -523,6 +540,13 @@
           <span id="matchSummary" class="badge ok">Loading…</span>
           <button type="button" class="btn-ghost mob-toggle-bar" id="btnMobFilters" style="width:auto;padding:4px 8px;border:1px solid #bfb9ac;border-radius:3px;white-space:nowrap;flex-shrink:0;">Filters ▾</button>
         </div>
+      </div>
+      <div class="elig-filter-bar" id="dirEligBar">
+        <span class="ef-lbl">Pilot Eligibility:</span>
+        <button type="button" class="ef-btn on" data-elig="ALL">All Operators</button>
+        <button type="button" class="ef-btn" data-elig="ELIG">✓ Eligible Now (<span id="efEligN">0</span>)</button>
+        <button type="button" class="ef-btn" data-elig="CLOSE">⏱ Eligible + Within 150h (<span id="efCloseN">0</span>)</button>
+        <button type="button" class="btn-ghost" style="margin-left:auto;padding:3px 8px;font-size:0.72rem;" onclick="document.querySelector('.nav button[data-view=\'spec\']').click()">Edit Pilot Info →</button>
       </div>
       <div class="grid-5" style="margin-bottom:8px;">
         <label class="field">Search Name / Aircraft / City
@@ -646,7 +670,11 @@
           <button type="button" data-wing="ROTOR">Rotorcraft</button>
           <button type="button" data-wing="ALL">All</button>
         </div>
-        <button class="ml-pill" id="mlElig" type="button">✓ Eligible Only</button>
+        <div class="ml-wing" id="mlEligGroup" title="Filter map by your Pilot Info hours & ratings">
+          <button type="button" class="on" data-melig="ALL">All Ops</button>
+          <button type="button" data-melig="ELIG">✓ Eligible</button>
+          <button type="button" data-melig="CLOSE">⏱ ≤150h</button>
+        </div>
       </div>
 
       <div class="map-split">
@@ -1036,6 +1064,15 @@ $('btnLaunchFilter').onclick = () => goDirectory(false);
 // Filtering & Rendering Directory
 function getStatus(op){ return STATUS_OVERRIDES[op.id] || op.status || 'Unverified'; }
 
+let dirEligMode = 'ALL';
+function matchesEligMode(o, mode){
+  if (mode === 'ALL') return true;
+  const e = getEligibility(o);
+  if (mode === 'ELIG') return e.tier === 0;
+  if (mode === 'CLOSE') return e.tier === 0 || (e.tier === 1 && e.cls === 'warn');
+  return true;
+}
+
 function applyFilters(){
   const q = ($('fSearch').value || '').trim().toLowerCase();
   const wing = $('fWing') ? $('fWing').value : 'FIXED';
@@ -1048,6 +1085,7 @@ function applyFilters(){
 
   FILTERED = OPERATORS.filter(o => {
     if (!matchesWing(o, wing)) return false;
+    if (!matchesEligMode(o, dirEligMode)) return false;
     if (prov !== 'ALL' && o.prov !== prov) return false;
     if (sub !== 'ALL' && o.subpart !== sub) return false;
     if (gr === 'GROWING' && !(o.recent90dAdds > 0)) return false;
@@ -1100,6 +1138,8 @@ function applyFilters(){
   if ($('mobLogbookSummary')) $('mobLogbookSummary').textContent = `MY HOURS: ${PILOT.tt}h TT · ${PILOT.pic}h PIC · ${(PILOT.ratings||[]).slice(0,2).join(' ')}`;
   if ($('sbCloseCount')) $('sbCloseCount').textContent = `${closeN} Within 150h`;
   if ($('hdrEligPill')){ $('hdrEligPill').style.display = 'inline-flex'; $('hdrEligPill').textContent = `${eligN} Eligible`; }
+  if ($('efEligN')) $('efEligN').textContent = eligN;
+  if ($('efCloseN')) $('efCloseN').textContent = eligN + closeN;
 
   if (sort === 'elig') FILTERED.sort((a,b) => getEligibility(a).tier - getEligibility(b).tier || getEligibility(a).gap - getEligibility(b).gap || (b.fleetCount||0) - (a.fleetCount||0));
   else if (sort === 'fleet') FILTERED.sort((a,b) => (b.fleetCount||0) - (a.fleetCount||0));
@@ -1177,6 +1217,24 @@ function renderCards(){
 }
 
 $('btnLoadMore').onclick = () => { PAGE_LIMIT += 48; renderCards(); };
+document.querySelectorAll('#dirEligBar button[data-elig]').forEach(b => {
+  b.onclick = () => {
+    dirEligMode = b.dataset.elig;
+    document.querySelectorAll('#dirEligBar button[data-elig]').forEach(x => {
+      x.classList.remove('on', 'on-ok', 'on-warn');
+      if (x === b) x.classList.add(dirEligMode === 'ELIG' ? 'on-ok' : (dirEligMode === 'CLOSE' ? 'on-warn' : 'on'));
+    });
+    PAGE_LIMIT = 36;
+    applyFilters();
+  };
+});
+if ($('hdrEligPill')){
+  $('hdrEligPill').onclick = () => {
+    document.querySelector('.nav button[data-view="matcher"]').click();
+    const eb = document.querySelector('#dirEligBar button[data-elig="ELIG"]');
+    if (eb) eb.click();
+  };
+}
 ['fSearch','fWing','fProv','fSubpart','fMission','fSeat','fGrowth','fSort'].forEach(id => {
   $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => { PAGE_LIMIT = 36; applyFilters(); });
 });
@@ -1822,7 +1880,7 @@ let mapTileLayer = null;
 let mapLayers = { ops: true, apt: true, wish: true, road: true };
 let mapShowAllApts = false;
 let mapWing = 'FIXED';
-let mapEligOnly = false;
+let mapEligMode = 'ALL';
 let mapSearchQ = '';
 let mapSelectedIcao = null;
 let mapInspTab = 'airport';
@@ -1902,7 +1960,7 @@ function getMapFilteredOps(){
   return OPERATORS.filter(o => {
     if (!o.lat || !o.lon) return false;
     if (!matchesWing(o, mapWing)) return false;
-    if (mapEligOnly && getEligibility(o).tier !== 0) return false;
+    if (!matchesEligMode(o, mapEligMode)) return false;
     if (q){
       const hay = `${o.name} ${o.city||''} ${o.prov||''} ${o.primaryIcao||''} ${(o.baseIcaos||[]).join(' ')} ${(o.fleet||[]).join(' ')}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -1932,11 +1990,13 @@ function initCfsMap(){
     $('mlAllApts').classList.toggle('on-apt', mapShowAllApts);
     renderMapLayers();
   };
-  $('mlElig').onclick = () => {
-    mapEligOnly = !mapEligOnly;
-    $('mlElig').classList.toggle('on-elig', mapEligOnly);
-    renderMapLayers();
-  };
+  document.querySelectorAll('#mlEligGroup button').forEach(b => {
+    b.onclick = () => {
+      mapEligMode = b.dataset.melig;
+      document.querySelectorAll('#mlEligGroup button').forEach(x => x.classList.toggle('on', x === b));
+      renderMapLayers();
+    };
+  });
   document.querySelectorAll('#mlWing button').forEach(b => {
     b.onclick = () => {
       mapWing = b.dataset.wing;
@@ -2032,7 +2092,7 @@ function renderMapLayers(){
       if (!a.lat || !a.lon) return;
       const baseIds = a.operatorIds || [];
       const matchingCount = baseIds.filter(id => filteredIds.has(id)).length;
-      if (!mapShowAllApts && baseIds.length === 0) return;
+      if (!mapShowAllApts && (mapEligMode !== 'ALL' ? matchingCount === 0 : baseIds.length === 0)) return;
       if (q && !`${a.ident} ${a.name} ${a.municipality||''} ${a.prov||''}`.toLowerCase().includes(q) && matchingCount === 0) return;
       shownApts++;
       const zoom = cfsMap.getZoom();
@@ -2111,7 +2171,7 @@ function renderMapInspector(){
   const opById = {};
   OPERATORS.forEach(o => { opById[o.id] = o; });
   const apt = mapSelectedIcao ? AIRPORTS_BY_IDENT[mapSelectedIcao] : null;
-  const aptOps = apt ? (apt.operatorIds || []).map(id => opById[id]).filter(Boolean).filter(o => matchesWing(o, mapWing)) : [];
+  const aptOps = apt ? (apt.operatorIds || []).map(id => opById[id]).filter(Boolean).filter(o => matchesWing(o, mapWing) && matchesEligMode(o, mapEligMode)) : [];
   const wishOps = OPERATORS.filter(o => isWishlisted(o.id));
   const roadOps = CART.map(id => opById[id]).filter(Boolean);
 
