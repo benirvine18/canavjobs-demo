@@ -3,207 +3,73 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CanAvJobs — Unified Canadian Aviation Job Finder, Compare &amp; Road-Trip Planner</title>
+  <title>CanAvJobs — Canadian Aviation Operator Directory &amp; Road-Trip Planner</title>
   <style>
     :root {
-      --bg: #f4f2ec;
-      --paper: #ffffff;
-      --paper2: #faf9f5;
-      --ink: #141923;
-      --muted: #5a6473;
-      --rule: #d6d2c7;
-      --rule-strong: #141923;
-      --red: #c42828;
-      --navy: #1d3557;
-      --green: #166534;
-      --green-bg: #ecfdf3;
-      --green-bd: #86efac;
-      --amber: #92400e;
-      --amber-bg: #fffbeb;
-      --amber-bd: #fcd34d;
+      --bg: #f4f2ec; --paper: #ffffff; --paper2: #faf9f5; --ink: #141923; --muted: #5a6473;
+      --rule: #d6d2c7; --red: #c42828; --navy: #1d3557;
+      --green: #166534; --green-bg: #ecfdf3; --green-bd: #86efac;
+      --amber: #92400e; --amber-bg: #fffbeb; --amber-bd: #fcd34d;
       --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Inter, "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-    }
-    .shell { max-width: 1180px; margin: 0 auto; padding: 20px 18px 64px; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 16px 64px; }
 
-    /* Editorial / CFS-inspired Masthead */
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px;
-      padding: 12px 0 14px;
-      border-top: 3px solid var(--ink);
-      border-bottom: 1px solid var(--rule);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+      padding: 10px 0 14px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule);
     }
     .logo { display: flex; align-items: center; gap: 12px; }
     .logo-mark {
-      width: 40px; height: 40px; border-radius: 3px;
-      background: var(--ink); color: #ffffff;
-      border-left: 4px solid var(--red);
-      display: grid; place-items: center;
-      font-family: var(--mono); font-weight: 800; font-size: 0.92rem; letter-spacing: 0.04em;
+      width: 40px; height: 40px; border-radius: 3px; background: var(--ink); color: #fff;
+      border-left: 4px solid var(--red); display: grid; place-items: center;
+      font-family: var(--mono); font-weight: 800; font-size: 0.9rem;
     }
-    h1 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
-    .sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); letter-spacing: 0.01em; margin-top: 2px; }
+    h1 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
 
-    /* Flat Underlined Navigation Tabs */
-    .nav {
-      display: flex; gap: 2px; flex-wrap: wrap;
-      margin: 0 0 18px;
-      border-bottom: 1px solid var(--rule);
-    }
+    .nav { display: flex; gap: 2px; flex-wrap: wrap; margin: 0 0 18px; border-bottom: 1px solid var(--rule); }
     .nav button {
-      background: transparent; color: var(--muted);
-      border: none; border-bottom: 2px solid transparent;
-      padding: 11px 14px; border-radius: 0;
-      font-weight: 700; cursor: pointer; font-size: 0.84rem;
-      margin-bottom: -1px;
+      background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent;
+      padding: 11px 14px; font-weight: 700; cursor: pointer; font-size: 0.84rem; margin-bottom: -1px;
     }
     .nav button:hover { color: var(--ink); }
-    .nav button.active {
-      background: transparent;
-      color: var(--ink);
-      border-bottom: 2px solid var(--red);
-    }
+    .nav button.active { color: var(--ink); border-bottom-color: var(--red); }
 
     .view { display: none; }
     .view.active { display: block; }
 
-    .card {
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-    }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .card { background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 15px 17px; margin-bottom: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    input, select { background: var(--paper2); color: var(--ink); border: 1px solid #c5c0b4; border-radius: 3px; padding: 8px 10px; font-size: 0.86rem; }
+    input:focus, select:focus { outline: 2px solid var(--navy); background: #fff; }
 
-    label.field {
-      display: flex; flex-direction: column; gap: 5px;
-      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-    input, select {
-      background: var(--paper2); color: var(--ink);
-      border: 1px solid #c5c0b4; border-radius: 3px;
-      padding: 8px 10px; font-size: 0.88rem; font-family: var(--sans);
-    }
-    input:focus, select:focus { outline: 2px solid var(--navy); outline-offset: 1px; background: #fff; }
-
-    /* Sharp Aviation Status Tags */
     .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 7px; border-radius: 2px;
-      font-family: var(--mono); font-size: 0.71rem; font-weight: 700;
-      border: 1px solid var(--rule); background: var(--paper2); color: var(--ink);
-      letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 2px;
+      font-family: var(--mono); font-size: 0.7rem; font-weight: 700; border: 1px solid var(--rule);
+      background: var(--paper2); color: var(--ink);
     }
     .badge.ok { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
     .badge.warn { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
-    .badge.muted { background: #efede6; color: var(--muted); border-color: var(--rule); }
     .badge.accent { background: #eef2f7; color: var(--navy); border-color: #cbd5e1; }
+    .badge.muted { background: #efede6; color: var(--muted); }
 
-    /* Operator Directory Cards */
-    .op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
-    .op-card {
-      background: var(--paper);
-      border: 1px solid var(--rule);
-      border-top: 2px solid var(--ink);
-      border-radius: 3px;
-      padding: 15px 16px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .op-card:hover { border-color: #9ca3af; border-top-color: var(--red); }
-    .op-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .op-name { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.01em; color: var(--ink); }
-    .meta { font-size: 0.79rem; color: var(--muted); font-family: var(--mono); }
-    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
-
-    .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-      background: var(--paper2); padding: 8px 4px; text-align: center;
-    }
-    .stats > div { border-right: 1px solid var(--rule); padding: 0 4px; }
-    .stats > div:last-child { border-right: none; }
-    .stats .v { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.88rem; color: var(--ink); }
-    .stats .k { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-top: 2px; }
-
-    /* Industrial Flat Buttons */
-    .btn {
-      background: var(--ink); color: #ffffff;
-      border: 1px solid var(--ink); border-radius: 3px;
-      padding: 8px 13px; font-weight: 700; cursor: pointer; font-size: 0.81rem;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
+    .btn { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 3px; padding: 8px 13px; font-weight: 700; cursor: pointer; font-size: 0.81rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     .btn:hover { background: #263142; }
-    .btn-ok {
-      background: var(--red); color: #ffffff;
-      border: 1px solid var(--red); border-radius: 3px;
-      padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 0.83rem;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
+    .btn-ok { background: var(--red); color: #fff; border: 1px solid var(--red); border-radius: 3px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 0.83rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
     .btn-ok:hover { background: #a82020; }
-    .btn-ghost {
-      background: var(--paper); color: var(--ink);
-      border: 1px solid #bfb9ac; border-radius: 3px;
-      padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: 0.81rem;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn-ghost:hover { background: var(--paper2); border-color: var(--ink); }
+    .btn-ghost { background: var(--paper); color: var(--ink); border: 1px solid #bfb9ac; border-radius: 3px; padding: 7px 11px; font-weight: 600; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-ghost:hover { border-color: var(--ink); }
     .btn-ghost.in-cart { border-color: var(--green); color: var(--green); background: var(--green-bg); }
-    .btn-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
 
-    /* Data Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
-    th {
-      color: var(--muted); font-family: var(--mono); font-size: 0.71rem;
-      text-transform: uppercase; letter-spacing: 0.05em;
-      background: var(--paper2); border-top: 1px solid var(--rule);
-    }
-
-    /* Road-Trip Dispatch Sheet */
-    .cart-item {
-      background: var(--paper2); border: 1px solid var(--rule); border-left: 3px solid var(--navy);
-      border-radius: 3px; padding: 11px 13px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px;
-    }
-    .stop-num {
-      width: 26px; height: 26px; border-radius: 2px;
-      background: var(--ink); color: #ffffff;
-      font-family: var(--mono); font-weight: 800; font-size: 0.8rem;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .checkout-box {
-      background: var(--paper2);
-      border: 1px solid var(--ink);
-      border-left: 4px solid var(--red);
-      border-radius: 3px;
-      padding: 16px 18px;
-      margin-top: 14px;
-    }
-
-    .modal-bg { position: fixed; inset: 0; background: rgba(20,25,35,0.55); display: none; place-items: center; padding: 16px; z-index: 40; }
-    .modal-bg.open { display: grid; }
-    .modal { background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; max-width: 620px; width: 100%; padding: 20px; max-height: 88vh; overflow: auto; }
-    .email-mock { background: #ffffff; color: var(--ink); border-radius: 3px; padding: 20px; max-width: 560px; margin: 0 auto; border: 1px solid var(--rule); }
-    .email-btn { display: inline-block; padding: 9px 14px; border-radius: 3px; font-weight: 700; border: none; cursor: pointer; margin-right: 6px; margin-top: 6px; }
-    .disclaimer { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 12px; }
-
-    /* Start Screen ("What are you looking for?") */
-    .start-hero { padding: 14px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+    /* Start Screen */
+    .start-hero { padding: 12px 0 16px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
     .start-hero h2 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; }
     .start-hero p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
-    .start-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 13px; }
+    .start-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 13px; }
     .start-tile {
       background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--ink);
       border-radius: 3px; padding: 15px 17px; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
@@ -212,10 +78,7 @@
     .start-tile .code { font-family: var(--mono); font-size: 0.7rem; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: 0.06em; }
     .start-tile h3 { margin: 2px 0 0; font-size: 1.05rem; font-weight: 800; }
     .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      padding: 5px 9px; border-radius: 2px; border: 1px solid #c5c0b4; background: var(--paper2);
-      font-size: 0.77rem; font-weight: 600; color: var(--ink); cursor: pointer;
-    }
+    .chip { padding: 5px 9px; border-radius: 2px; border: 1px solid #c5c0b4; background: var(--paper2); font-size: 0.77rem; font-weight: 600; color: var(--ink); cursor: pointer; }
     .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
     .role-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid var(--rule); margin-top: auto; flex-wrap: wrap; }
     .role-lbl { font-family: var(--mono); font-size: 0.69rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
@@ -229,753 +92,548 @@
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .start-cta .summary { font-family: var(--mono); font-size: 0.81rem; }
+
+    /* Operator Cards */
+    .op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(335px, 1fr)); gap: 12px; }
+    .op-card {
+      background: var(--paper); border: 1px solid var(--rule); border-top: 2px solid var(--ink);
+      border-radius: 3px; padding: 14px 15px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .op-card:hover { border-top-color: var(--red); }
+    .op-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .op-name { font-weight: 800; font-size: 1rem; color: var(--ink); }
+    .meta { font-size: 0.77rem; color: var(--muted); font-family: var(--mono); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      background: var(--paper2); padding: 7px 4px; text-align: center;
+    }
+    .stats > div { border-right: 1px solid var(--rule); padding: 0 4px; }
+    .stats > div:last-child { border-right: none; }
+    .stats .v { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 800; font-size: 0.86rem; }
+    .stats .k { font-size: 0.65rem; text-transform: uppercase; color: var(--muted); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+
+    /* Cart & Tables */
+    .cart-item {
+      background: var(--paper2); border: 1px solid var(--rule); border-left: 3px solid var(--navy);
+      border-radius: 3px; padding: 11px 13px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px;
+    }
+    .stop-num { width: 26px; height: 26px; border-radius: 2px; background: var(--ink); color: #fff; font-family: var(--mono); font-weight: 800; font-size: 0.8rem; display: grid; place-items: center; flex-shrink: 0; }
+    .checkout-box { background: var(--paper2); border: 1px solid var(--ink); border-left: 4px solid var(--red); border-radius: 3px; padding: 15px 17px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+    th { color: var(--muted); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; background: var(--paper2); border-top: 1px solid var(--rule); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(20,25,35,0.58); display: none; place-items: center; padding: 16px; z-index: 40; }
+    .modal-bg.open { display: grid; }
+    .modal { background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; max-width: 640px; width: 100%; padding: 20px; max-height: 88vh; overflow: auto; }
+    .disclaimer { font-size: 0.74rem; color: var(--muted); font-family: var(--mono); margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 12px; }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="logo">
-        <div class="logo-mark">CA</div>
-        <div>
-          <h1>CanAvJobs</h1>
-          <div class="sub">CANADA OPERATOR DIRECTORY · ROAD-TRIP DISPATCH · STRUCTURED PAY &amp; UPGRADE COMPARE</div>
-        </div>
+<div class="shell">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">CA</div>
+      <div>
+        <h1>CanAvJobs</h1>
+        <div class="sub" id="dataStamp">LOADING LIVE TRANSPORT CANADA CCAR DIRECTORY…</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button id="headerCartBtn" class="btn">Road-Trip Cart (<span id="hdrCartCount">3</span>)</button>
-        <a href="./concepts/index.html" class="btn-ghost">Original 3 Concepts</a>
-      </div>
-    </header>
-
-    <nav class="nav">
-      <button class="active" data-view="start">Start</button>
-      <button data-view="matcher">Directory &amp; Matcher</button>
-      <button data-view="roadtrip">Road-Trip Cart (<span id="tabCartCount">3</span>)</button>
-      <button data-view="compare">Compare (<span id="cmpCount">2</span>)</button>
-      <button data-view="cp">Chief Pilot Check-In</button>
-    </nav>
-
-    <!-- VIEW 0: START SCREEN ("WHAT ARE YOU LOOKING FOR?") -->
-    <section id="view-start" class="view active">
-      <div class="start-hero">
-        <div>
-          <h2>What are you looking for?</h2>
-          <p>Choose your training path or operation type — we'll route you straight into matching Canadian operators.</p>
-        </div>
-        <button class="btn" id="btnBrowseAll">Browse All Listed Operators →</button>
-      </div>
-
-      <div class="start-grid" id="startGrid"></div>
-
-      <div class="start-cta">
-        <div class="summary" id="startSummary">SELECTED: All Listed Operators</div>
-        <button class="btn-ok" id="btnLaunchFilter">Show Matching Operators →</button>
-      </div>
-    </section>
-
-    <!-- VIEW 1: ELIGIBILITY MATCHER & DIRECTORY -->
-    <section id="view-matcher" class="view">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <strong>Your Pilot Profile (Instant Eligibility Filter)</strong>
-          <span id="matchSummary" class="badge ok">—</span>
-        </div>
-        <div class="grid-4">
-          <label class="field">Total Time (hrs)
-            <input id="fHours" type="number" value="650" step="50" min="0" />
-          </label>
-          <label class="field">Licence Level
-            <select id="fLicence">
-              <option value="CPL">CPL (Multi-IFR)</option>
-              <option value="IATRA" selected>CPL + IATRA</option>
-              <option value="ATPL">ATPL</option>
-              <option value="PPL">Student / PPL</option>
-            </select>
-          </label>
-          <label class="field">Region / Province
-            <select id="fProv">
-              <option value="ALL">All Canada</option>
-              <option value="ON">Ontario / NW ON</option>
-              <option value="MB">Manitoba</option>
-              <option value="QC">Quebec</option>
-              <option value="AB">Alberta / NWT</option>
-              <option value="BC">British Columbia</option>
-              <option value="ATL">Atlantic Canada</option>
-            </select>
-          </label>
-          <label class="field">Operation Subpart
-            <select id="fSubpart">
-              <option value="ALL">All Subparts (702–705)</option>
-              <option value="703">CARs 703 Air Taxi</option>
-              <option value="704">CARs 704 Commuter</option>
-              <option value="705">CARs 705 Airline</option>
-              <option value="Medevac">Medevac</option>
-            </select>
-          </label>
-          <label class="field">Hiring Status
-            <select id="fStatus">
-              <option value="ALL">All Statuses</option>
-              <option value="HIRING">Hiring Now</option>
-              <option value="POOLING">Accepting Resumes / Pool</option>
-              <option value="CLOSED">Not Hiring</option>
-            </select>
-          </label>
-          <label class="field">Search Operator / Fleet / Base
-            <input id="fSearch" type="text" placeholder="e.g. PC-12, King Air, CYQT, Dash 8" />
-          </label>
-        </div>
-      </div>
-
-      <div id="opGrid" class="op-grid"></div>
-    </section>
-
-    <!-- VIEW 2: ROAD-TRIP CART & ROUTE CHECKOUT -->
-    <section id="view-roadtrip" class="view">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <div>
-            <strong>Pilot Road-Trip Cart &amp; Multi-Stop Route Checkout</strong>
-            <div class="sub">Add operators from the Directory, auto-optimize the driving corridor, track Chief Pilot visits, and export straight to Google Maps or Apple Maps.</div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="btnOptimizeOrder" class="btn-ghost">⚡ Auto-Sort by Corridor</button>
-            <button id="btnClearCart" class="btn-ghost">Clear Cart</button>
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:14px;">
-          <label class="field">Starting Point (City or Airport)
-            <input id="rtOrigin" type="text" value="Thunder Bay Airport, ON" placeholder="e.g. Toronto, ON or Winnipeg, MB" />
-          </label>
-          <label class="field">Quick Corridor Preset
-            <select id="rtPreset">
-              <option value="">Custom (use my cart)</option>
-              <option value="nw-on">NW Ontario Low-Time Road Trip (Thunder Bay → Sioux Lookout → Red Lake → Winnipeg)</option>
-              <option value="qc-atl">Quebec &amp; East Commuter Run (Montreal → Quebec City → Halifax)</option>
-              <option value="west">Western Charter Run (Edmonton → Calgary → Vancouver)</option>
-            </select>
-          </label>
-        </div>
-
-        <div id="cartList"></div>
-
-        <div class="checkout-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <div>
-              <strong style="font-size:1.0rem;">Checkout Road-Trip Route</strong>
-              <div id="rtSummary" class="sub">—</div>
-            </div>
-            <span class="badge ok">Multi-Stop Driving Route Ready</span>
-          </div>
-          <div class="btn-row">
-            <a id="btnExportGoogleMaps" class="btn-ok" href="#" target="_blank" rel="noopener">📍 Open Route in Google Maps</a>
-            <a id="btnExportAppleMaps" class="btn" href="#" target="_blank" rel="noopener"> Open Route in Apple Maps</a>
-            <button id="btnCopyItinerary" class="btn-ghost">📋 Copy Stop-by-Stop Checklist</button>
-          </div>
-          <div id="rtUrlNote" class="sub" style="margin-top:8px;">
-            Opens native Google Maps or Apple Maps on iPhone/Android with your starting point and every operator's airport/base pre-loaded in stop order.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: STRUCTURED OPERATOR & FTU COMPARE -->
-    <section id="view-compare" class="view">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          <div>
-            <strong>Structured Numeric Comparison (Levels.fyi-style)</strong>
-            <div class="sub">Zero anonymous rants · Numeric verified/quorum fields only (n ≥ 3) for Canadian libel safety</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button id="cmpModeOps" class="btn">702–705 Operators</button>
-            <button id="cmpModeFtu" class="btn-ghost">406 Flight Schools (FTUs)</button>
-          </div>
-        </div>
-        <div id="compareOpsWrap" style="overflow-x:auto;">
-          <table id="compareTable"></table>
-        </div>
-        <div id="compareFtuWrap" style="overflow-x:auto;display:none;">
-          <table>
-            <thead>
-              <tr><th>Flight School (Example)</th><th>Base</th><th>C172 Dual</th><th>Multi-IFR Dual</th><th>Fleet Size</th><th>Redbird / FTD</th><th>Est. 0→CPL</th><th>Instructor Hire Path</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Great Lakes Flight Centre</strong></td><td>CYKF (ON)</td><td>$285/hr</td><td>$460/hr</td><td>16 aircraft</td><td>Yes (G1000)</td><td>$72,000</td><td><span class="badge ok">High</span></td></tr>
-              <tr><td><strong>Laurentian Air Academy</strong></td><td>CYHU (QC)</td><td>$270/hr</td><td>$445/hr</td><td>14 aircraft</td><td>Yes (ALX)</td><td>$69,500</td><td><span class="badge ok">High</span></td></tr>
-              <tr><td><strong>Pacific Coast Aviation</strong></td><td>CZBB (BC)</td><td>$298/hr</td><td>$485/hr</td><td>21 aircraft</td><td>Yes (Level 5)</td><td>$78,000</td><td><span class="badge warn">Moderate</span></td></tr>
-              <tr><td><strong>Prairie Wings FTU</strong></td><td>CYAV (MB)</td><td>$255/hr</td><td>$420/hr</td><td>11 aircraft</td><td>Yes (Redbird)</td><td>$64,000</td><td><span class="badge ok">High</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 4: CHIEF PILOT 1-CLICK CHECK-IN LOOP -->
-    <section id="view-cp" class="view">
-      <div class="card">
-        <strong>Chief Pilot / Ops Manager Monthly Check-In Loop (Interactive Preview)</strong>
-        <div class="sub" style="margin-bottom:14px;">No password or portal login required. Every 30 days, opted-in Chief Pilots receive a CASL-compliant email with signed 1-click status buttons that immediately update their live profile!</div>
-        <div class="email-mock">
-          <div style="font-size:0.75rem;color:#64748b;margin-bottom:8px;">From: updates@canavjobs.ca · Subject: Monthly 10-second hiring status check — NorthStar Air Taxi (CYQT)</div>
-          <h3 style="margin:0 0 8px;">Hi Chief Pilot — quick 1-click update for NorthStar Air Taxi</h3>
-          <p style="font-size:0.88rem;line-height:1.45;color:#334155;">
-            Pilots are actively viewing your CanAvJobs profile (<strong>142 eligible views</strong> this month). Tap one button below to keep your hiring badge current — no login needed:
-          </p>
-          <div>
-            <button class="email-btn" style="background:#16a34a;color:#fff;" data-cp-status="HIRING">✓ Hiring Now</button>
-            <button class="email-btn" style="background:#d97706;color:#fff;" data-cp-status="POOLING">◐ Accepting Resumes</button>
-            <button class="email-btn" style="background:#475569;color:#fff;" data-cp-status="CLOSED">✕ Not Hiring</button>
-          </div>
-          <p id="cpFeedback" style="margin-top:12px;font-size:0.84rem;color:#0284c7;font-weight:700;"></p>
-          <div style="font-size:0.72rem;color:#64748b;margin-top:14px;border-top:1px solid #e2e8f0;padding-top:8px;">
-            CASL Notice: You opted in to monthly hiring-status reminders · One-click unsubscribe · Claim or edit full fleet &amp; minimums anytime.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="disclaimer">
-      <strong>Prototype Note:</strong> Operator names, pay bands, minimums, and fleet counts shown above are illustrative example data to demonstrate the unified Eligibility Matcher + Road-Trip Cart (Google/Apple Maps checkout) + Structured Compare + Chief Pilot loop before wiring live Transport Canada CAS-SAC &amp; CCAR datasets.
     </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button id="headerCartBtn" class="btn">Road-Trip Cart (<span id="hdrCartCount">0</span>)</button>
+      <a href="./concepts/index.html" class="btn-ghost">Original 3 Concepts</a>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="active" data-view="start">Start</button>
+    <button data-view="matcher">Directory (<span id="navDirCount">…</span>)</button>
+    <button data-view="roadtrip">Road-Trip Cart (<span id="tabCartCount">0</span>)</button>
+    <button data-view="compare">Compare (<span id="cmpCount">0</span>)</button>
+    <button data-view="cp">Chief Pilot Check-In</button>
+  </nav>
+
+  <!-- VIEW 0: START SCREEN -->
+  <section id="view-start" class="view active">
+    <div class="start-hero">
+      <div>
+        <h2>What are you looking for?</h2>
+        <p>Live Transport Canada CCAR commercial registry — pick a training path or operation subpart to filter matching Canadian operators.</p>
+      </div>
+      <button class="btn" id="btnBrowseAll">Browse All <span id="allCountBtn">1,084</span> Operators →</button>
+    </div>
+    <div class="start-grid" id="startGrid"></div>
+    <div class="start-cta">
+      <div class="summary" id="startSummary">SELECTED: 703 Operators · Any · Any</div>
+      <button class="btn-ok" id="btnLaunchFilter">Show Matching Operators →</button>
+    </div>
+  </section>
+
+  <!-- VIEW 1: DIRECTORY & MATCHER -->
+  <section id="view-matcher" class="view">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>Transport Canada Commercial Operator Directory</strong>
+        <span id="matchSummary" class="badge ok">Loading…</span>
+      </div>
+      <div class="grid-5">
+        <label class="field">Search Name / Aircraft / City
+          <input id="fSearch" type="text" placeholder="e.g. PC-12, King Air, Jazz, Sioux Lookout" />
+        </label>
+        <label class="field">Province / Territory
+          <select id="fProv">
+            <option value="ALL">All Canada (13)</option>
+            <option value="ON">Ontario (ON)</option>
+            <option value="QC">Quebec (QC)</option>
+            <option value="BC">British Columbia (BC)</option>
+            <option value="AB">Alberta (AB)</option>
+            <option value="MB">Manitoba (MB)</option>
+            <option value="SK">Saskatchewan (SK)</option>
+            <option value="NS">Nova Scotia (NS)</option>
+            <option value="NB">New Brunswick (NB)</option>
+            <option value="NL">Newfoundland (NL)</option>
+            <option value="PE">PEI (PE)</option>
+            <option value="NT">Northwest Territories (NT)</option>
+            <option value="YT">Yukon (YT)</option>
+            <option value="NU">Nunavut (NU)</option>
+          </select>
+        </label>
+        <label class="field">CARs Subpart (CCAR Inferred)
+          <select id="fSubpart">
+            <option value="ALL">All Subparts (406–705)</option>
+            <option value="406">406 Flight School (FTU)</option>
+            <option value="702">702 Aerial Work</option>
+            <option value="703">703 Air Taxi</option>
+            <option value="704">704 Commuter</option>
+            <option value="705">705 Airline</option>
+          </select>
+        </label>
+        <label class="field">Fleet Growth Radar
+          <select id="fGrowth">
+            <option value="ALL">All Operators</option>
+            <option value="GROWING">Added Aircraft in Last 90d</option>
+          </select>
+        </label>
+        <label class="field">Sort By
+          <select id="fSort">
+            <option value="fleet">Fleet Size (Largest First)</option>
+            <option value="growth">90-Day Fleet Adds (Hiring Signal)</option>
+            <option value="name">Operator Name (A–Z)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div id="opGrid" class="op-grid"></div>
+    <div style="text-align:center;margin-top:16px;">
+      <button id="btnLoadMore" class="btn" style="display:none;">Load More Operators</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ROAD-TRIP CART & MAPS CHECKOUT -->
+  <section id="view-roadtrip" class="view">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>Road-Trip Dispatch Cart → Google Maps &amp; Apple Maps</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="btnPresetNWON">Load NW Ontario Preset</button>
+          <button class="btn-ghost" id="btnClearCart">Clear Cart</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;">
+        <label class="field">Starting City / Airport
+          <input id="startOrigin" type="text" value="Thunder Bay Airport, ON" />
+        </label>
+        <label class="field">Export Notes
+          <input type="text" readonly value="Uses real Transport Canada street addresses (≤10 stops/leg)" />
+        </label>
+      </div>
+      <div id="cartList"></div>
+      <div id="checkoutArea" class="checkout-box"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: STRUCTURED COMPARE -->
+  <section id="view-compare" class="view">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong>Side-by-Side Fleet &amp; Operator Compare</strong>
+        <span class="badge accent">Live TC CCAR Registry · Numeric Only</span>
+      </div>
+      <div style="overflow-x:auto;"><table id="cmpTable"></table></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: CHIEF PILOT 1-CLICK CHECK-IN -->
+  <section id="view-cp" class="view">
+    <div class="card" style="max-width:640px;margin:0 auto;">
+      <div style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;margin-bottom:4px;">CASL-COMPLIANT ZERO-LOGIN MAGIC LINK DEMO</div>
+      <h3 style="margin:0 0 8px;">Monthly Chief Pilot Hiring Check-In</h3>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:0;">Pick any real operator from the 1,084 TC registry to preview the 1-click email check-in that updates their live Hiring status (no login required).</p>
+      <label class="field" style="margin-bottom:12px;">Select Operator
+        <select id="cpSelect"></select>
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="setCpStatus('HIRING')">Mark Hiring Now</button>
+        <button class="btn-ghost" onclick="setCpStatus('POOLING')">Mark Pooling</button>
+        <button class="btn-ghost" onclick="setCpStatus('NOT HIRING')">Mark Not Hiring</button>
+      </div>
+      <div id="cpFeedback" style="margin-top:12px;font-family:var(--mono);font-size:0.8rem;color:var(--green);"></div>
+    </div>
+  </section>
+
+  <div class="disclaimer">
+    Data source: Transport Canada Canadian Civil Aircraft Register (CCAR, updated Dec 28, 2026). CARs subparts (`406/702/703/704/705`) are currently CCAR fleet-inferred pending TC CAS-SAC certificate cross-match. Hiring status &amp; pay reports stay blank/Unverified until confirmed by Chief Pilots or n ≥ 3 pilot submissions.
   </div>
+</div>
 
-  <div id="modalBg" class="modal-bg"><div class="modal" id="modalBody"></div></div>
-
-  <script>
-    const OPERATORS = [
-      {
-        id: 'northstar', name: 'NorthStar Air Taxi (Example)', prov: 'ON', bases: ['CYQT', 'CYXL'],
-        primaryBase: 'Thunder Bay Airport, ON', lat: 48.3719, lon: -89.3239,
-        subpart: '703', medevac: true, status: 'HIRING', verifiedDays: 4,
-        fleet: ['PC-12 NG', 'King Air 200'], fleetCount: 14, fleetGrowth90d: '+2',
-        minHours: 250, minLicence: 'CPL', foPay: '$52,000', captPay: '$98,000',
-        bond: '12 mo ($12k prorated)', upgradeMonths: 14, rotation: '14 on / 14 off',
-        quorumN: 9, notes: 'Direct-entry FO on PC-12; medevac + northern charter. Chief Pilot accepts walk-ins Tue–Thu mornings.'
-      },
-      {
-        id: 'siouxcharter', name: 'Sioux Lookout Northern Air (Example)', prov: 'ON', bases: ['CYXL', 'CYRL'],
-        primaryBase: 'Sioux Lookout Airport, ON', lat: 50.1139, lon: -91.9053,
-        subpart: '703', medevac: true, status: 'HIRING', verifiedDays: 3,
-        fleet: ['PC-12', 'Caravan 208B'], fleetCount: 18, fleetGrowth90d: '+2',
-        minHours: 250, minLicence: 'CPL', foPay: '$50,000', captPay: '$95,000',
-        bond: '12 mo ($10k)', upgradeMonths: 12, rotation: '14 on / 14 off (crew house)',
-        quorumN: 11, notes: 'Classic low-time NW Ontario road-trip stop; strong ramp-to-right-seat or direct FO.'
-      },
-      {
-        id: 'redlakeair', name: 'Red Lake Bush & Charter (Example)', prov: 'ON', bases: ['CYRL', 'CYWG'],
-        primaryBase: 'Red Lake Airport, ON', lat: 51.0669, lon: -93.7931,
-        subpart: '703', medevac: false, status: 'HIRING', verifiedDays: 6,
-        fleet: ['King Air 100', 'DHC-3T Otter'], fleetCount: 10, fleetGrowth90d: '+1',
-        minHours: 300, minLicence: 'CPL', foPay: '$51,000', captPay: '$94,000',
-        bond: 'None', upgradeMonths: 15, rotation: '10 on / 10 off',
-        quorumN: 6, notes: 'Great road-trip pairing with Sioux Lookout and Winnipeg.'
-      },
-      {
-        id: 'prairie704', name: 'Prairie Link Commuter (Example)', prov: 'MB', bases: ['CYWG', 'CYTH'],
-        primaryBase: 'Winnipeg Richardson International Airport, MB', lat: 49.9100, lon: -97.2399,
-        subpart: '704', medevac: true, status: 'HIRING', verifiedDays: 5,
-        fleet: ['Metro III', 'King Air 200'], fleetCount: 16, fleetGrowth90d: '+1',
-        minHours: 500, minLicence: 'IATRA', foPay: '$60,000', captPay: '$110,000',
-        bond: '12 mo ($12k)', upgradeMonths: 18, rotation: 'Scheduled 4-on / 3-off',
-        quorumN: 13, notes: 'Multi-turbine 704 upgrade hub right out of Winnipeg.'
-      },
-      {
-        id: 'borealis', name: 'Borealis Regional (Example)', prov: 'QC', bases: ['CYUL', 'CYQB', 'CYVO'],
-        primaryBase: 'Montreal-Trudeau Airport, QC', lat: 45.4706, lon: -73.7408,
-        subpart: '704', medevac: false, status: 'HIRING', verifiedDays: 2,
-        fleet: ['Dash 8-100', 'Dash 8-300', 'King Air 350'], fleetCount: 19, fleetGrowth90d: '+1',
-        minHours: 500, minLicence: 'IATRA', foPay: '$64,000', captPay: '$118,000',
-        bond: 'None', upgradeMonths: 20, rotation: '5 on / 4 off',
-        quorumN: 14, notes: 'Bilingual asset; strong commuter path into 705 airlines.'
-      },
-      {
-        id: 'maple705', name: 'Maple Leaf Express (Example)', prov: 'ON', bases: ['CYYZ', 'CYUL', 'CYYC', 'CYVR'],
-        primaryBase: 'Toronto Pearson International Airport, ON', lat: 43.6777, lon: -79.6248,
-        subpart: '705', medevac: false, status: 'HIRING', verifiedDays: 1,
-        fleet: ['CRJ-900', 'Dash 8-400'], fleetCount: 86, fleetGrowth90d: '+3',
-        minHours: 1000, minLicence: 'IATRA', foPay: '$76,000', captPay: '$158,000',
-        bond: 'None', upgradeMonths: 30, rotation: '12–15 days off/mo',
-        quorumN: 42, notes: 'Airline CBA pay scale, standby travel, commuter policy.'
-      },
-      {
-        id: 'arcticmed', name: 'Arctic Lifeline Medevac (Example)', prov: 'AB', bases: ['CYEG', 'CYZF'],
-        primaryBase: 'Edmonton International Airport, AB', lat: 53.3097, lon: -113.5797,
-        subpart: '703', medevac: true, status: 'HIRING', verifiedDays: 7,
-        fleet: ['King Air 250', 'Learjet 45'], fleetCount: 11, fleetGrowth90d: '+1',
-        minHours: 750, minLicence: 'IATRA', foPay: '$74,000', captPay: '$132,000',
-        bond: '18 mo ($15k)', upgradeMonths: 16, rotation: '14 on / 14 off (crew house)',
-        quorumN: 6, notes: 'CARs 700 Div IV Medevac; paid travel from major hubs.'
-      },
-      {
-        id: 'coastal', name: 'Pacific Float & Charter (Example)', prov: 'BC', bases: ['CYVR', 'CYYJ'],
-        primaryBase: 'Vancouver International Airport South Terminal, BC', lat: 49.1939, lon: -123.1844,
-        subpart: '703', medevac: false, status: 'POOLING', verifiedDays: 12,
-        fleet: ['DHC-2 Beaver', 'DHC-3T Otter', 'Twin Otter'], fleetCount: 24, fleetGrowth90d: '0',
-        minHours: 500, minLicence: 'CPL', foPay: '$58,000', captPay: '$105,000',
-        bond: 'None', upgradeMonths: 18, rotation: '4 on / 3 off',
-        quorumN: 11, notes: 'Day VFR coastal ops; home every night.'
-      },
-      {
-        id: 'atlantic', name: 'Maritime Commuter Air (Example)', prov: 'ATL', bases: ['CYHZ', 'CYYT'],
-        primaryBase: 'Halifax Stanfield International Airport, NS', lat: 44.8808, lon: -63.5086,
-        subpart: '704', medevac: false, status: 'CLOSED', verifiedDays: 19,
-        fleet: ['Beech 1900D', 'ATR 42'], fleetCount: 9, fleetGrowth90d: '0',
-        minHours: 750, minLicence: 'IATRA', foPay: '$62,000', captPay: '$112,000',
-        bond: '12 mo ($10k)', upgradeMonths: 22, rotation: 'Scheduled 4-day pairings',
-        quorumN: 5, notes: 'Next ground school expected Q2.'
-      }
-    ];
-
-    const LIC_RANK = { PPL: 0, CPL: 1, IATRA: 2, ATPL: 3 };
-    const CART_KEY = 'canavjobs_roadtrip_cart_v1';
-    const STAGE_KEY = 'canavjobs_roadtrip_stages_v1';
-
-    let compareIds = new Set(['northstar', 'siouxcharter']);
-    let cartIds = loadJson(CART_KEY, ['northstar', 'siouxcharter', 'redlakeair']);
-    let stages = loadJson(STAGE_KEY, {});
-
-    function loadJson(k, fb) { try { return JSON.parse(localStorage.getItem(k)) || fb; } catch { return fb; } }
-    function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-    const $ = (id) => document.getElementById(id);
-
-    function switchView(name) {
-      document.querySelectorAll('.nav button').forEach((x) => x.classList.toggle('active', x.dataset.view === name));
-      document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
-    }
-    document.querySelectorAll('.nav button').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
-    $('headerCartBtn').addEventListener('click', () => switchView('roadtrip'));
-
-    function eligibility(op, hours, lic) {
-      const licOk = LIC_RANK[lic] >= LIC_RANK[op.minLicence];
-      if (licOk && hours >= op.minHours) return { label: 'Eligible Now', cls: 'ok', rank: 0 };
-      if (licOk && hours >= op.minHours - 250) return { label: `Close (-${op.minHours - hours}h)`, cls: 'warn', rank: 1 };
-      return { label: `Needs ${op.minHours}h / ${op.minLicence}`, cls: 'muted', rank: 2 };
-    }
-
-    function statusBadge(st) {
-      if (st === 'HIRING') return '<span class="badge ok">● Hiring Now</span>';
-      if (st === 'POOLING') return '<span class="badge warn">◐ Pooling</span>';
-      return '<span class="badge muted">✕ Not Hiring</span>';
-    }
-
-    function updateCartCounts() {
-      $('hdrCartCount').textContent = String(cartIds.length);
-      $('tabCartCount').textContent = String(cartIds.length);
-    }
-
-    function toggleCart(id) {
-      if (cartIds.includes(id)) cartIds = cartIds.filter((x) => x !== id);
-      else cartIds.push(id);
-      saveJson(CART_KEY, cartIds);
-      updateCartCounts();
-      renderGrid();
-      renderCart();
-    }
-
-    function renderGrid() {
-      const hours = Number($('fHours').value) || 0;
-      const lic = $('fLicence').value;
-      const prov = $('fProv').value;
-      const sub = $('fSubpart').value;
-      const status = $('fStatus').value;
-      const q = ($('fSearch').value || '').trim().toLowerCase();
-
-      const filtered = OPERATORS.filter((op) => {
-        if (prov !== 'ALL' && op.prov !== prov) return false;
-        if (sub === 'Medevac' && !op.medevac) return false;
-        if (sub !== 'ALL' && sub !== 'Medevac' && op.subpart !== sub) return false;
-        if (status !== 'ALL' && op.status !== status) return false;
-        if (q) {
-          const hay = `${op.name} ${op.bases.join(' ')} ${op.primaryBase} ${op.fleet.join(' ')} ${op.prov}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      }).map((op) => ({ op, el: eligibility(op, hours, lic) }))
-        .sort((a, b) => a.el.rank - b.el.rank);
-
-      const eligCount = filtered.filter((x) => x.el.rank === 0).length;
-      $('matchSummary').textContent = `${eligCount} Eligible Now · ${filtered.length} Shown`;
-
-      $('opGrid').innerHTML = filtered.map(({ op, el }) => {
-        const inCart = cartIds.includes(op.id);
-        return `
-        <div class="op-card">
-          <div class="op-top">
-            <div>
-              <div class="op-name">${op.name}</div>
-              <div class="meta">CARs ${op.subpart}${op.medevac ? ' · Medevac' : ''} · ${op.primaryBase}</div>
-            </div>
-            ${statusBadge(op.status)}
-          </div>
-          <div class="pill-row">
-            <span class="badge ${el.cls}">${el.label}</span>
-            <span class="badge accent">${op.fleet.join(', ')} (${op.fleetCount}, ${op.fleetGrowth90d} 90d)</span>
-          </div>
-          <div class="stats">
-            <div><div class="v">${op.minHours}h</div><div class="k">Min Hours</div></div>
-            <div><div class="v">${op.foPay}</div><div class="k">FO Pay</div></div>
-            <div><div class="v">${op.upgradeMonths} mo</div><div class="k">Avg Upgrade</div></div>
-          </div>
-          <div class="meta">Verified ${op.verifiedDays}d ago · Quorum n=${op.quorumN} · Bond: ${op.bond}</div>
-          <div class="btn-row">
-            <button class="btn-ghost ${inCart ? 'in-cart' : ''}" data-cart="${op.id}">${inCart ? '✓ In Road-Trip Cart' : '+ Road-Trip Cart'}</button>
-            <button class="btn" data-open="${op.id}">Profile</button>
-            <button class="btn-ghost" data-cmp="${op.id}">${compareIds.has(op.id) ? '✓ Compare' : '+ Compare'}</button>
-          </div>
-        </div>`;
-      }).join('') || '<div class="card">No operators match those filters.</div>';
-
-      document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openProfile(b.dataset.open)));
-      document.querySelectorAll('[data-cart]').forEach((b) => b.addEventListener('click', () => toggleCart(b.dataset.cart)));
-      document.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => {
-        const id = b.dataset.cmp;
-        if (compareIds.has(id)) compareIds.delete(id); else compareIds.add(id);
-        $('cmpCount').textContent = String(compareIds.size);
-        renderGrid();
-        renderCompare();
-      }));
-    }
-
-    function haversineKm(a, b) {
-      const R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
-      const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-    }
-
-    function renderCart() {
-      const stops = cartIds.map((id) => OPERATORS.find((o) => o.id === id)).filter(Boolean);
-      const origin = ($('rtOrigin').value || 'Thunder Bay Airport, ON').trim();
-
-      if (!stops.length) {
-        $('cartList').innerHTML = '<div class="card" style="background:var(--panel2);">Your Road-Trip Cart is empty. Go to Tab 1 and tap <strong>+ Road-Trip Cart</strong> on any company, or pick a corridor preset above!</div>';
-        $('rtSummary').textContent = 'Add at least 1 company to generate a driving route.';
-        $('btnExportGoogleMaps').href = '#';
-        $('btnExportAppleMaps').href = '#';
-        return;
-      }
-
-      // Compute straight-line km estimate * 1.25 road factor
-      let roadKm = 0;
-      for (let i = 1; i < stops.length; i++) roadKm += haversineKm(stops[i - 1], stops[i]) * 1.25;
-      $('rtSummary').textContent = `${stops.length} stops · Est. ~${Math.round(roadKm).toLocaleString()} km between stops (from ${origin})`;
-
-      $('cartList').innerHTML = stops.map((op, idx) => {
-        const st = stages[op.id] || 'Planned';
-        return `
-        <div class="cart-item">
-          <div style="display:flex;align-items:center;gap:10px;min-width:240px;flex:1;">
-            <div class="stop-num">${idx + 1}</div>
-            <div>
-              <div style="font-weight:800;">${op.name}</div>
-              <div class="meta">${op.primaryBase} · CARs ${op.subpart} · ${op.fleet.join(', ')}</div>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <select data-stage="${op.id}">
-              ${['Planned', 'Resume Dropped', 'Met Chief Pilot', 'Follow-Up Sent'].map((opt) => `<option ${st === opt ? 'selected' : ''}>${opt}</option>`).join('')}
-            </select>
-            <button class="btn-ghost" data-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button class="btn-ghost" data-down="${idx}" ${idx === stops.length - 1 ? 'disabled' : ''}>↓</button>
-            <button class="btn-ghost" data-rm="${op.id}">×</button>
-          </div>
-        </div>`;
-      }).join('');
-
-      document.querySelectorAll('[data-stage]').forEach((s) => s.addEventListener('change', () => {
-        stages[s.dataset.stage] = s.value;
-        saveJson(STAGE_KEY, stages);
-      }));
-      document.querySelectorAll('[data-up]').forEach((b) => b.addEventListener('click', () => {
-        const i = Number(b.dataset.up);
-        [cartIds[i - 1], cartIds[i]] = [cartIds[i], cartIds[i - 1]];
-        saveJson(CART_KEY, cartIds);
-        renderCart();
-      }));
-      document.querySelectorAll('[data-down]').forEach((b) => b.addEventListener('click', () => {
-        const i = Number(b.dataset.down);
-        [cartIds[i + 1], cartIds[i]] = [cartIds[i], cartIds[i + 1]];
-        saveJson(CART_KEY, cartIds);
-        renderCart();
-      }));
-      document.querySelectorAll('[data-rm]').forEach((b) => b.addEventListener('click', () => toggleCart(b.dataset.rm)));
-
-      // Build Google Maps multi-stop driving URL
-      const dest = stops[stops.length - 1].primaryBase;
-      const waypoints = stops.slice(0, -1).map((s) => s.primaryBase);
-      const gUrl = new URL('https://www.google.com/maps/dir/');
-      gUrl.searchParams.set('api', '1');
-      gUrl.searchParams.set('origin', origin);
-      gUrl.searchParams.set('destination', dest);
-      if (waypoints.length) gUrl.searchParams.set('waypoints', waypoints.join('|'));
-      gUrl.searchParams.set('travelmode', 'driving');
-      $('btnExportGoogleMaps').href = gUrl.toString();
-
-      // Build Apple Maps multi-stop driving URL (daddr=Stop1+to:Stop2+to:Stop3)
-      const appleDaddr = stops.map((s) => s.primaryBase).join(' to:');
-      const aUrl = `https://maps.apple.com/?saddr=${encodeURIComponent(origin)}&daddr=${encodeURIComponent(appleDaddr)}&dirflg=d`;
-      $('btnExportAppleMaps').href = aUrl;
-    }
-
-    $('rtOrigin').addEventListener('input', renderCart);
-    $('rtPreset').addEventListener('change', () => {
-      const p = $('rtPreset').value;
-      if (p === 'nw-on') {
-        $('rtOrigin').value = 'Thunder Bay, ON';
-        cartIds = ['northstar', 'siouxcharter', 'redlakeair', 'prairie704'];
-      } else if (p === 'qc-atl') {
-        $('rtOrigin').value = 'Montreal, QC';
-        cartIds = ['borealis', 'atlantic'];
-      } else if (p === 'west') {
-        $('rtOrigin').value = 'Edmonton, AB';
-        cartIds = ['arcticmed', 'coastal'];
-      } else return;
-      saveJson(CART_KEY, cartIds);
-      updateCartCounts();
-      renderGrid();
-      renderCart();
-    });
-
-    $('btnOptimizeOrder').addEventListener('click', () => {
-      const stops = cartIds.map((id) => OPERATORS.find((o) => o.id === id)).filter(Boolean);
-      if (stops.length < 3) return;
-      // Greedy nearest-neighbor from first stop
-      const ordered = [stops[0]];
-      const rem = stops.slice(1);
-      while (rem.length) {
-        const last = ordered[ordered.length - 1];
-        let bestIdx = 0, bestD = Infinity;
-        rem.forEach((c, i) => {
-          const d = haversineKm(last, c);
-          if (d < bestD) { bestD = d; bestIdx = i; }
-        });
-        ordered.push(rem.splice(bestIdx, 1)[0]);
-      }
-      cartIds = ordered.map((o) => o.id);
-      saveJson(CART_KEY, cartIds);
-      renderCart();
-    });
-
-    $('btnClearCart').addEventListener('click', () => {
-      cartIds = [];
-      saveJson(CART_KEY, cartIds);
-      updateCartCounts();
-      renderGrid();
-      renderCart();
-    });
-
-    $('btnCopyItinerary').addEventListener('click', async () => {
-      const stops = cartIds.map((id) => OPERATORS.find((o) => o.id === id)).filter(Boolean);
-      const origin = $('rtOrigin').value || 'Start';
-      const lines = [`CanAvJobs Road-Trip Plan (Start: ${origin})`, ...stops.map((s, i) => `${i + 1}. ${s.name} — ${s.primaryBase} (CARs ${s.subpart}, ${s.fleet.join('/')}, Min ${s.minHours}h)`), `Google Maps: ${$('btnExportGoogleMaps').href}`];
-      try {
-        await navigator.clipboard.writeText(lines.join('\n'));
-        $('btnCopyItinerary').textContent = '✓ Copied!';
-        setTimeout(() => { $('btnCopyItinerary').textContent = '📋 Copy Stop-by-Stop Checklist'; }, 1500);
-      } catch { alert(lines.join('\n')); }
-    });
-
-    function renderCompare() {
-      const list = OPERATORS.filter((o) => compareIds.has(o.id));
-      if (!list.length) {
-        $('compareTable').innerHTML = '<tr><td>Select at least one operator with "+ Compare" in the Directory tab.</td></tr>';
-        return;
-      }
-      const rows = [
-        ['Hiring Status', (o) => o.status],
-        ['Subpart / Ops', (o) => `CARs ${o.subpart}${o.medevac ? ' (Medevac)' : ''}`],
-        ['Primary Base', (o) => o.primaryBase],
-        ['Fleet & 90d Radar', (o) => `${o.fleet.join(', ')} (${o.fleetCount}, ${o.fleetGrowth90d})`],
-        ['Published Min Hours', (o) => `${o.minHours}h (${o.minLicence})`],
-        ['FO Year 1 Pay', (o) => o.foPay],
-        ['Captain Pay', (o) => o.captPay],
-        ['Training Bond', (o) => o.bond],
-        ['Avg Upgrade', (o) => `${o.upgradeMonths} months`],
-        ['Rotation', (o) => o.rotation],
-        ['Data Quorum', (o) => `n = ${o.quorumN} verified reports`],
-      ];
-      $('compareTable').innerHTML = `
-        <thead><tr><th>Metric</th>${list.map((o) => `<th>${o.name}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map(([k, fn]) => `<tr><td><strong>${k}</strong></td>${list.map((o) => `<td>${fn(o)}</td>`).join('')}</tr>`).join('')}</tbody>
-      `;
-    }
-
-    $('cmpModeOps').addEventListener('click', () => {
-      $('compareOpsWrap').style.display = 'block';
-      $('compareFtuWrap').style.display = 'none';
-      $('cmpModeOps').className = 'btn';
-      $('cmpModeFtu').className = 'btn-ghost';
-    });
-    $('cmpModeFtu').addEventListener('click', () => {
-      $('compareOpsWrap').style.display = 'none';
-      $('compareFtuWrap').style.display = 'block';
-      $('cmpModeOps').className = 'btn-ghost';
-      $('cmpModeFtu').className = 'btn';
-    });
-
-    function openProfile(id) {
-      const op = OPERATORS.find((o) => o.id === id);
-      if (!op) return;
-      const inCart = cartIds.includes(op.id);
-      $('modalBody').innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <h2 style="margin:0;">${op.name}</h2>
-          <button class="btn-ghost" id="closeModal">Close</button>
-        </div>
-        <div class="meta" style="margin:6px 0 12px;">CARs ${op.subpart} · ${op.primaryBase} · Last Chief Pilot check-in: ${op.verifiedDays}d ago</div>
-        <div class="pill-row" style="margin-bottom:12px;">${statusBadge(op.status)} <span class="badge accent">Fleet Growth 90d: ${op.fleetGrowth90d}</span></div>
-        <p style="font-size:0.9rem;line-height:1.5;">${op.notes}</p>
-        <table>
-          <tr><td><strong>Fleet</strong></td><td>${op.fleet.join(', ')} (${op.fleetCount} registered)</td></tr>
-          <tr><td><strong>Minimums</strong></td><td>${op.minHours} hrs · ${op.minLicence}</td></tr>
-          <tr><td><strong>FO / Capt Pay</strong></td><td>${op.foPay} / ${op.captPay} (n=${op.quorumN})</td></tr>
-          <tr><td><strong>Bond</strong></td><td>${op.bond}</td></tr>
-          <tr><td><strong>Rotation</strong></td><td>${op.rotation}</td></tr>
-        </table>
-        <div class="btn-row" style="margin-top:14px;">
-          <button class="btn" id="modalCartBtn">${inCart ? '✓ Remove from Road-Trip Cart' : '+ Add to Road-Trip Cart'}</button>
-        </div>
-      `;
-      $('modalBg').classList.add('open');
-      $('closeModal').addEventListener('click', () => $('modalBg').classList.remove('open'));
-      $('modalCartBtn').addEventListener('click', () => {
-        toggleCart(op.id);
-        $('modalBg').classList.remove('open');
-      });
-    }
-    $('modalBg').addEventListener('click', (e) => { if (e.target.id === 'modalBg') $('modalBg').classList.remove('open'); });
-
-    document.querySelectorAll('[data-cp-status]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const st = b.dataset.cpStatus;
-        const target = OPERATORS.find((o) => o.id === 'northstar');
-        target.status = st;
-        target.verifiedDays = 0;
-        $('cpFeedback').textContent = `✓ Live profile updated! NorthStar Air Taxi is now marked "${st}" (verified 0d ago).`;
-        renderGrid();
-        renderCompare();
-      });
-    });
-
-    ['fHours', 'fLicence', 'fProv', 'fSubpart', 'fStatus', 'fSearch'].forEach((id) => {
-      $(id).addEventListener('input', renderGrid);
-      $(id).addEventListener('change', renderGrid);
-    });
-
-    updateCartCounts();
-    renderGrid();
-    renderCart();
-    renderCompare();
-  </script>
+<!-- OPERATOR PROFILE MODAL -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal" id="modalContent"></div>
+</div>
 
 <script>
-(function(){
-  const START_CATS = [
-    {
-      id: '406', code: 'CARs 406 · Training', title: 'Flight School (FTU)', sub: 'Compare hourly rates, fleets & instructor hiring',
-      chips: ['Any','PPL','CPL','Multi','IFR','Instructor','Float / Seaplane','Night / Tailwheel'],
-      roles: ['Looking to Train', 'Instructor Jobs'], roleLabel: 'Goal'
-    },
-    {
-      id: '703', code: 'CARs 703 · Air Taxi', title: '703 Operators', sub: '≤ 9 pax · single & multi-engine',
-      chips: ['Any','Medevac','Charter','Float / Bush','Cargo / Courier','Scheduled','Sightseeing'],
-      roles: ['Any','Direct CA','FO','Ramp-to-Flight'], roleLabel: 'Seat / Entry'
-    },
-    {
-      id: '704', code: 'CARs 704 · Commuter', title: '704 Operators', sub: '10–19 pax · turboprop / multi-engine',
-      chips: ['Any','Medevac','Charter','Scheduled','Cargo','FIFO / Mining'],
-      roles: ['Any','Direct CA','FO'], roleLabel: 'Seat / Entry'
-    },
-    {
-      id: '705', code: 'CARs 705 · Airline', title: '705 Operators', sub: '20+ pax · regional, mainline & cargo',
-      chips: ['Any','Regional','Mainline','Low-Cost','Cargo','Charter / ACMI'],
-      roles: ['Any','Direct CA','FO'], roleLabel: 'Seat / Entry'
-    },
-    {
-      id: '702', code: 'CARs 702 · Aerial Work', title: '702 Specialty Ops', sub: 'Low-time & seasonal time-builders',
-      chips: ['Any','Fire / Birddog','Survey / LiDAR','Ag / Spray','Pipeline / Patrol','Skydive','Banner / Photo'],
-      roles: ['Any','Direct PIC','FO'], roleLabel: 'Seat / Entry'
+let OPERATORS = [];
+let FILTERED = [];
+let PAGE_LIMIT = 36;
+let CART = JSON.parse(localStorage.getItem('canavjobs_cart_v2') || '[]');
+let COMPARE = JSON.parse(localStorage.getItem('canavjobs_cmp_v2') || '[]');
+const STATUS_OVERRIDES = JSON.parse(localStorage.getItem('canavjobs_status_v2') || '{}');
+
+const $ = id => document.getElementById(id);
+function saveCart(){ localStorage.setItem('canavjobs_cart_v2', JSON.stringify(CART)); updateCounts(); }
+function saveCmp(){ localStorage.setItem('canavjobs_cmp_v2', JSON.stringify(COMPARE)); updateCounts(); }
+
+function updateCounts(){
+  $('hdrCartCount').textContent = CART.length;
+  $('tabCartCount').textContent = CART.length;
+  $('cmpCount').textContent = COMPARE.length;
+}
+
+// Nav switching
+document.querySelectorAll('.nav button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.nav button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    b.classList.add('active');
+    $('view-' + b.dataset.view).classList.add('active');
+    if (b.dataset.view === 'roadtrip') renderCart();
+    if (b.dataset.view === 'compare') renderCompare();
+    window.scrollTo({top:0, behavior:'instant'});
+  };
+});
+$('headerCartBtn').onclick = () => document.querySelector('.nav button[data-view="roadtrip"]').click();
+
+// Start Screen
+const START_CATS = [
+  { id:'406', code:'CARs 406 · Training', title:'Flight School (FTU)', sub:'Hourly rates, fleets & instructor hiring',
+    chips:['Any','Cessna','Piper','Diamond','Multi','Float','Helicopter'], roles:['Looking to Train','Instructor Jobs'], roleLabel:'Goal' },
+  { id:'703', code:'CARs 703 · Air Taxi', title:'703 Operators', sub:'≤ 9 pax · single & multi-engine',
+    chips:['Any','PC-12','King Air','Caravan','Beaver','Otter','Medevac','Float'], roles:['Any','Direct CA','FO','Ramp-to-Flight'], roleLabel:'Seat / Entry' },
+  { id:'704', code:'CARs 704 · Commuter', title:'704 Operators', sub:'10–19 pax · turboprop / multi-engine',
+    chips:['Any','King Air','Metro','Beech 1900','Twin Otter','ATR','Dash'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' },
+  { id:'705', code:'CARs 705 · Airline', title:'705 Operators', sub:'20+ pax · regional, mainline & cargo',
+    chips:['Any','Dash 8','CRJ','Boeing','Airbus','Embraer','Cargo'], roles:['Any','Direct CA','FO'], roleLabel:'Seat / Entry' },
+  { id:'702', code:'CARs 702 · Aerial Work', title:'702 Specialty Ops', sub:'Fire, survey, ag, patrol & rotor',
+    chips:['Any','Air Tractor','Bell','Airbus Helicopters','Survey','Fire','Ag'], roles:['Any','Direct PIC','FO'], roleLabel:'Seat / Entry' }
+];
+let selCat = '703';
+const selChip = { '406':'Any', '703':'Any', '704':'Any', '705':'Any', '702':'Any' };
+const selRole = { '406':'Looking to Train', '703':'FO', '704':'Any', '705':'Any', '702':'Any' };
+
+function renderStart(){
+  const counts = {};
+  OPERATORS.forEach(o => { counts[o.subpart] = (counts[o.subpart]||0)+1; });
+  const grid = $('startGrid');
+  grid.innerHTML = '';
+  START_CATS.forEach(c => {
+    const tile = document.createElement('div');
+    tile.className = 'start-tile' + (selCat === c.id ? ' selected' : '');
+    tile.onclick = e => { if (!e.target.closest('button')){ selCat = c.id; renderStart(); } };
+    tile.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+        <div><div class="code">${c.code}</div><h3>${c.title}</h3></div>
+        <span style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);">${counts[c.id] || 0} operators</span>
+      </div>
+      <div class="chip-wrap">${c.chips.map(ch => `<button type="button" class="chip ${selChip[c.id]===ch?'on':''}" data-cat="${c.id}" data-chip="${ch}">${ch}</button>`).join('')}</div>
+      <div class="role-row">
+        <span class="role-lbl">${c.roleLabel}</span>
+        <div class="seg">${c.roles.map(r => `<button type="button" class="${selRole[c.id]===r?'on':''}" data-cat="${c.id}" data-role="${r}">${r}</button>`).join('')}</div>
+      </div>`;
+    grid.appendChild(tile);
+  });
+  grid.querySelectorAll('button[data-chip]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; selChip[selCat] = b.dataset.chip; renderStart(); });
+  grid.querySelectorAll('button[data-role]').forEach(b => b.onclick = () => { selCat = b.dataset.cat; selRole[selCat] = b.dataset.role; renderStart(); });
+  const cur = START_CATS.find(x => x.id === selCat);
+  $('startSummary').innerHTML = `SELECTED: <strong>${cur.title}</strong> (${counts[cur.id]||0} TC ops) · <strong>${selChip[cur.id]}</strong> · <strong>${selRole[cur.id]}</strong>`;
+}
+
+function goDirectory(showAll){
+  if (showAll){
+    $('fSubpart').value = 'ALL'; $('fSearch').value = ''; $('fProv').value = 'ALL'; $('fGrowth').value = 'ALL';
+  } else {
+    $('fSubpart').value = selCat;
+    $('fSearch').value = selChip[selCat] === 'Any' ? '' : selChip[selCat];
+    $('fProv').value = 'ALL'; $('fGrowth').value = 'ALL';
+  }
+  PAGE_LIMIT = 36;
+  applyFilters();
+  document.querySelector('.nav button[data-view="matcher"]').click();
+}
+$('btnBrowseAll').onclick = () => goDirectory(true);
+$('btnLaunchFilter').onclick = () => goDirectory(false);
+
+// Filtering & Rendering Directory
+function getStatus(op){ return STATUS_OVERRIDES[op.id] || op.status || 'Unverified'; }
+
+function applyFilters(){
+  const q = ($('fSearch').value || '').trim().toLowerCase();
+  const prov = $('fProv').value;
+  const sub = $('fSubpart').value;
+  const gr = $('fGrowth').value;
+  const sort = $('fSort').value;
+
+  FILTERED = OPERATORS.filter(o => {
+    if (prov !== 'ALL' && o.prov !== prov) return false;
+    if (sub !== 'ALL' && o.subpart !== sub) return false;
+    if (gr === 'GROWING' && !(o.recent90dAdds > 0)) return false;
+    if (q){
+      const hay = [o.name, o.city, o.prov, o.address, (o.bases||[]).join(' '), (o.fleet||[]).join(' '), (o.tags||[]).join(' ')].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
     }
+    return true;
+  });
+
+  if (sort === 'fleet') FILTERED.sort((a,b) => (b.fleetCount||0) - (a.fleetCount||0));
+  else if (sort === 'growth') FILTERED.sort((a,b) => (b.recent90dAdds||0) - (a.recent90dAdds||0) || (b.fleetCount||0) - (a.fleetCount||0));
+  else FILTERED.sort((a,b) => a.name.localeCompare(b.name));
+
+  const growingN = FILTERED.filter(o => o.recent90dAdds > 0).length;
+  $('matchSummary').textContent = `${FILTERED.length.toLocaleString()} Operators · ${growingN} Growing (+90d)`;
+  renderCards();
+}
+
+function renderCards(){
+  const grid = $('opGrid');
+  grid.innerHTML = '';
+  const slice = FILTERED.slice(0, PAGE_LIMIT);
+  slice.forEach(o => {
+    const inCart = CART.includes(o.id);
+    const inCmp = COMPARE.includes(o.id);
+    const st = getStatus(o);
+    const stClass = st === 'HIRING' ? 'ok' : (st === 'POOLING' ? 'warn' : 'muted');
+    const fleetTop = (o.fleet || []).slice(0, 3).join(', ') || 'See TC CCAR';
+    const card = document.createElement('div');
+    card.className = 'op-card';
+    card.innerHTML = `
+      <div class="op-top">
+        <div>
+          <div class="op-name">${o.name}</div>
+          <div class="meta">CARs ${o.subpart} · ${o.primaryBase || o.prov}</div>
+        </div>
+        <span class="badge ${stClass}">${st}</span>
+      </div>
+      <div class="pill-row">
+        ${o.recent90dAdds > 0 ? `<span class="badge ok">+${o.recent90dAdds} aircraft (90d)</span>` : ''}
+        ${(o.tags||[]).slice(0,3).map(t => `<span class="badge accent">${t}</span>`).join('')}
+      </div>
+      <div class="meta" style="color:var(--ink);">${fleetTop}</div>
+      <div class="stats">
+        <div><div class="v">${o.fleetCount || 0}</div><div class="k">Active AC</div></div>
+        <div><div class="v">${o.recent90dAdds > 0 ? '+'+o.recent90dAdds : '0'}</div><div class="k">90d Adds</div></div>
+        <div><div class="v">${o.prov}</div><div class="k">Province</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-ghost ${inCart?'in-cart':''}" onclick="toggleCart('${o.id}')">${inCart ? '✓ In Road-Trip Cart' : '+ Road-Trip Cart'}</button>
+        <button class="btn" onclick="openProfile('${o.id}')">Profile</button>
+        <button class="btn-ghost" onclick="toggleCmp('${o.id}')">${inCmp ? '✓ Compare' : '+ Compare'}</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  const btnMore = $('btnLoadMore');
+  if (FILTERED.length > PAGE_LIMIT){
+    btnMore.style.display = 'inline-flex';
+    btnMore.textContent = `Load More (${PAGE_LIMIT} of ${FILTERED.length.toLocaleString()} shown)`;
+  } else {
+    btnMore.style.display = 'none';
+  }
+}
+
+$('btnLoadMore').onclick = () => { PAGE_LIMIT += 48; renderCards(); };
+['fSearch','fProv','fSubpart','fGrowth','fSort'].forEach(id => {
+  $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => { PAGE_LIMIT = 36; applyFilters(); });
+});
+
+window.toggleCart = id => {
+  const i = CART.indexOf(id);
+  if (i >= 0) CART.splice(i, 1); else CART.push(id);
+  saveCart(); renderCards();
+};
+window.toggleCmp = id => {
+  const i = COMPARE.indexOf(id);
+  if (i >= 0) COMPARE.splice(i, 1); else if (COMPARE.length < 5) COMPARE.push(id);
+  saveCmp(); renderCards();
+};
+
+window.openProfile = id => {
+  const o = OPERATORS.find(x => x.id === id);
+  if (!o) return;
+  const st = getStatus(o);
+  $('modalContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;">CARs ${o.subpart} (${o.subpartSource || 'TC CCAR'})</div>
+        <h2 style="margin:2px 0 4px;">${o.name}</h2>
+        <div class="meta">${o.address || o.primaryBase}</div>
+      </div>
+      <button class="btn-ghost" onclick="document.getElementById('modalBg').classList.remove('open')">Close</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--rule);margin:12px 0;" />
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+      <div class="card" style="margin:0;padding:10px;"><div class="meta">ACTIVE FLEET</div><strong>${o.fleetCount} aircraft</strong></div>
+      <div class="card" style="margin:0;padding:10px;"><div class="meta">90-DAY ADDS</div><strong>${o.recent90dAdds > 0 ? '+'+o.recent90dAdds+' tails' : '0'}</strong></div>
+      <div class="card" style="margin:0;padding:10px;"><div class="meta">HIRING STATUS</div><strong>${st}</strong></div>
+    </div>
+    <strong>Registered Fleet Breakdown (Transport Canada CCAR)</strong>
+    <ul style="margin:6px 0 12px;padding-left:18px;font-size:0.86rem;">${(o.fleet||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+    ${(o.recent90dSample && o.recent90dSample.length) ? `<strong>Recent 90-Day Registrations (Fleet Growth Radar)</strong><ul style="margin:6px 0 12px;padding-left:18px;font-family:var(--mono);font-size:0.78rem;">${o.recent90dSample.map(r=>`<li>${r}</li>`).join('')}</ul>` : ''}
+    ${(o.bases && o.bases.length) ? `<strong>Registered Bases</strong><div class="meta" style="margin:4px 0 12px;">${o.bases.join(' · ')}</div>` : ''}
+    <div class="meta">Pay / Bond / Upgrade data: awaiting Chief Pilot verification or n ≥ 3 pilot quorum.</div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+      <button class="btn-ok" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Add to Road-Trip Cart'}</button>
+      <a class="btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || o.primaryBase)}">Open Address in Google Maps ↗</a>
+    </div>`;
+  $('modalBg').classList.add('open');
+};
+
+// Road-Trip Cart & Google / Apple Maps Checkout
+function renderCart(){
+  const list = $('cartList');
+  const box = $('checkoutArea');
+  const ops = CART.map(id => OPERATORS.find(o => o.id === id)).filter(Boolean);
+  if (!ops.length){
+    list.innerHTML = '<div class="meta" style="padding:14px 0;">Your Road-Trip Cart is empty. Add operators from the Directory or tap <strong>Load NW Ontario Preset</strong> above.</div>';
+    box.innerHTML = '<strong>Add at least 1 operator to generate Google Maps &amp; Apple Maps routes.</strong>';
+    return;
+  }
+  list.innerHTML = ops.map((o, i) => `
+    <div class="cart-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="stop-num">${i+1}</div>
+        <div>
+          <strong>${o.name}</strong> <span class="badge">CARs ${o.subpart}</span>
+          <div class="meta">${o.address || o.primaryBase} · ${o.fleetCount} AC</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-ghost" onclick="moveStop(${i},-1)">↑</button>
+        <button class="btn-ghost" onclick="moveStop(${i},1)">↓</button>
+        <button class="btn-ghost" onclick="toggleCart('${o.id}');renderCart()">Remove</button>
+      </div>
+    </div>`).join('');
+
+  const origin = ($('startOrigin').value || 'Thunder Bay Airport, ON').trim();
+  const stops = ops.map(o => o.address || o.primaryBase);
+
+  // Split into ≤9-stop legs for Google Maps URL limits
+  const legs = [];
+  for (let i = 0; i < stops.length; i += 9){
+    const chunk = stops.slice(i, i + 9);
+    const legOrigin = i === 0 ? origin : stops[i - 1];
+    const dest = chunk[chunk.length - 1];
+    const wps = chunk.slice(0, -1);
+    const gUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(legOrigin)}&destination=${encodeURIComponent(dest)}` +
+      (wps.length ? `&waypoints=${encodeURIComponent(wps.join('|'))}` : '') + `&travelmode=driving`;
+    const aUrl = `https://maps.apple.com/?saddr=${encodeURIComponent(legOrigin)}&daddr=${encodeURIComponent(chunk.join('+to:'))}&dirflg=d`;
+    legs.push({ num: legs.length + 1, count: chunk.length, gUrl, aUrl });
+  }
+
+  box.innerHTML = `
+    <div style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;margin-bottom:4px;">ROAD-TRIP CHECKOUT · ${ops.length} HANGAR STOP${ops.length>1?'S':''}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      ${legs.map(l => `
+        <a class="btn-ok" target="_blank" rel="noopener" href="${l.gUrl}">Open Leg ${l.num} in Google Maps (${l.count} stops) ↗</a>
+        <a class="btn" target="_blank" rel="noopener" href="${l.aUrl}">Open Leg ${l.num} in Apple Maps ↗</a>
+      `).join('')}
+      <button class="btn-ghost" onclick="copyChecklist()">Copy Hangar Visit Checklist</button>
+    </div>`;
+}
+window.moveStop = (idx, dir) => {
+  const n = idx + dir;
+  if (n < 0 || n >= CART.length) return;
+  [CART[idx], CART[n]] = [CART[n], CART[idx]];
+  saveCart(); renderCart();
+};
+window.copyChecklist = () => {
+  const ops = CART.map(id => OPERATORS.find(o => o.id === id)).filter(Boolean);
+  const txt = ops.map((o,i) => `${i+1}. ${o.name} (CARs ${o.subpart}, ${o.fleetCount} AC)\n   ${o.address || o.primaryBase}`).join('\n');
+  navigator.clipboard && navigator.clipboard.writeText(txt);
+  alert('Copied ' + ops.length + ' stops to clipboard.');
+};
+$('startOrigin').addEventListener('input', renderCart);
+$('btnClearCart').onclick = () => { CART = []; saveCart(); renderCart(); };
+$('btnPresetNWON').onclick = () => {
+  const nwon = OPERATORS.filter(o => o.prov === 'ON' && /thunder bay|sioux lookout|red lake|kenora|dryden|pickle lake/i.test((o.city||'') + ' ' + (o.address||''))).slice(0, 6);
+  CART = nwon.map(o => o.id);
+  $('startOrigin').value = 'Thunder Bay Airport, ON';
+  saveCart(); renderCart();
+};
+
+// Compare Table
+function renderCompare(){
+  const ops = COMPARE.map(id => OPERATORS.find(o => o.id === id)).filter(Boolean);
+  const tbl = $('cmpTable');
+  if (!ops.length){
+    tbl.innerHTML = '<tr><td class="meta">Tap "+ Compare" on 2–5 operators in the Directory to compare fleets side by side.</td></tr>';
+    return;
+  }
+  const rows = [
+    ['CARs Subpart', o => `CARs ${o.subpart}`],
+    ['Province / Base', o => o.primaryBase || o.prov],
+    ['Active Commercial Fleet', o => `${o.fleetCount} aircraft`],
+    ['90-Day Fleet Adds', o => o.recent90dAdds > 0 ? `+${o.recent90dAdds} aircraft` : '0'],
+    ['Top Fleet Models', o => (o.fleet||[]).slice(0,3).join('<br>')],
+    ['Hiring Status', o => getStatus(o)],
+    ['Street Address', o => o.address || '—']
   ];
+  tbl.innerHTML = `<thead><tr><th>Metric</th>${ops.map(o=>`<th>${o.name} <button class="btn-ghost" style="padding:2px 6px;font-size:0.7rem;" onclick="toggleCmp('${o.id}');renderCompare()">×</button></th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.map(([k,fn]) => `<tr><td><strong>${k}</strong></td>${ops.map(o=>`<td>${fn(o)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
 
-  let selCat = '703';
-  const selChip = { '406':'Any', '703':'Medevac', '704':'Any', '705':'Any', '702':'Any' };
-  const selRole = { '406':'Looking to Train', '703':'FO', '704':'Any', '705':'Any', '702':'Any' };
+// Chief Pilot Simulator
+function populateCpSelect(){
+  const sel = $('cpSelect');
+  sel.innerHTML = OPERATORS.slice(0, 60).map(o => `<option value="${o.id}">${o.name} (${o.prov} · ${o.fleetCount} AC)</option>`).join('');
+}
+window.setCpStatus = status => {
+  const id = $('cpSelect').value;
+  STATUS_OVERRIDES[id] = status;
+  localStorage.setItem('canavjobs_status_v2', JSON.stringify(STATUS_OVERRIDES));
+  const op = OPERATORS.find(o => o.id === id);
+  $('cpFeedback').textContent = `Updated ${op ? op.name : id} → ${status} (live in Directory now).`;
+  applyFilters();
+};
 
-  function renderStart(){
-    const grid = document.getElementById('startGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-    START_CATS.forEach(c => {
-      const tile = document.createElement('div');
-      tile.className = 'start-tile' + (selCat === c.id ? ' selected' : '');
-      tile.onclick = (e) => {
-        if (e.target.closest('button')) return;
-        selCat = c.id; renderStart();
-      };
-      tile.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-          <div><div class="code">${c.code}</div><h3>${c.title}</h3></div>
-          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);">${c.sub}</span>
-        </div>
-        <div class="chip-wrap">
-          ${c.chips.map(ch => `<button type="button" class="chip ${selChip[c.id]===ch?'on':''}" data-cat="${c.id}" data-chip="${ch}">${ch}</button>`).join('')}
-        </div>
-        <div class="role-row">
-          <span class="role-lbl">${c.roleLabel}</span>
-          <div class="seg">
-            ${c.roles.map(r => `<button type="button" class="${selRole[c.id]===r?'on':''}" data-cat="${c.id}" data-role="${r}">${r}</button>`).join('')}
-          </div>
-        </div>`;
-      grid.appendChild(tile);
-    });
-
-    grid.querySelectorAll('button[data-chip]').forEach(b => {
-      b.onclick = () => { selCat = b.dataset.cat; selChip[selCat] = b.dataset.chip; renderStart(); };
-    });
-    grid.querySelectorAll('button[data-role]').forEach(b => {
-      b.onclick = () => { selCat = b.dataset.cat; selRole[selCat] = b.dataset.role; renderStart(); };
-    });
-
-    const cur = START_CATS.find(x => x.id === selCat);
-    const sum = document.getElementById('startSummary');
-    if (sum && cur) {
-      sum.innerHTML = `SELECTED: <strong>${cur.title}</strong> · <strong>${selChip[cur.id]}</strong> · <strong>${selRole[cur.id]}</strong>`;
-    }
+// Boot: load live Transport Canada CCAR JSON
+fetch('./data/operators.json').then(r => r.json()).then(d => {
+  OPERATORS = d.operators || [];
+  $('dataStamp').textContent = `LIVE TRANSPORT CANADA CCAR (${d.updated || '2026-12-28'}) · ${OPERATORS.length.toLocaleString()} OPERATORS · ${(d.totalCommercialAircraft||0).toLocaleString()} AIRCRAFT`;
+  $('navDirCount').textContent = OPERATORS.length.toLocaleString();
+  $('allCountBtn').textContent = OPERATORS.length.toLocaleString();
+  // Seed default compare with top 2 real operators if empty
+  if (!COMPARE.length && OPERATORS.length >= 2){
+    COMPARE = [OPERATORS[0].id, OPERATORS[1].id];
+    saveCmp();
   }
-
-  function applyToDirectory(showAll){
-    const fSub = document.getElementById('fSubpart');
-    const fSearch = document.getElementById('fSearch');
-    if (showAll) {
-      if (fSub) fSub.value = 'ALL';
-      if (fSearch) fSearch.value = '';
-      history.replaceState(null, '', '#all');
-    } else {
-      if (fSub) {
-        const hasOpt = [...fSub.options].some(o => o.value === selCat);
-        fSub.value = hasOpt ? selCat : 'ALL';
-      }
-      if (fSearch) {
-        const ch = selChip[selCat];
-        fSearch.value = (ch && ch !== 'Any') ? ch.split('/')[0].trim() : '';
-      }
-      const slug = `${selCat}/${(selChip[selCat]||'any').toLowerCase().replace(/[^a-z0-9]+/g,'-')}/${(selRole[selCat]||'any').toLowerCase().replace(/[^a-z0-9]+/g,'-')}`;
-      history.replaceState(null, '', '#' + slug);
-    }
-    if (fSub) fSub.dispatchEvent(new Event('change'));
-    if (fSearch) fSearch.dispatchEvent(new Event('input'));
-    const dirBtn = document.querySelector('.nav button[data-view="matcher"]');
-    if (dirBtn) dirBtn.click();
-  }
-
-  const btnAll = document.getElementById('btnBrowseAll');
-  const btnGo  = document.getElementById('btnLaunchFilter');
-  if (btnAll) btnAll.onclick = () => applyToDirectory(true);
-  if (btnGo)  btnGo.onclick  = () => applyToDirectory(false);
-
+  updateCounts();
   renderStart();
-})();
+  applyFilters();
+  populateCpSelect();
+});
 </script>
 </body>
 </html>
