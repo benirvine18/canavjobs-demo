@@ -4,6 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>CanAvJobs — Canadian Aviation Operator Directory &amp; Road-Trip Planner</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <style>
     :root {
       --bg: #f4f2ec; --paper: #ffffff; --paper2: #faf9f5; --ink: #141923; --muted: #5a6473;
@@ -274,6 +277,149 @@
       .fleet-grid { grid-template-columns: 1fr; }
       .spec-sheet { padding: 14px 13px; }
     }
+
+    /* === OPTION 1: SPLIT CFS ATLAS MAP === */
+    .map-shell {
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 6px;
+      overflow: hidden; box-shadow: 0 2px 10px rgba(20,25,35,0.05);
+    }
+    .map-layerbar {
+      background: var(--paper2); border-bottom: 1px solid var(--rule); padding: 9px 12px;
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .ml-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--rule); background: #fff;
+      color: var(--ink); cursor: pointer; white-space: nowrap; user-select: none;
+    }
+    .ml-pill.on-ops { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .ml-pill.on-apt { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .ml-pill.on-wish { background: #b45309; color: #fff; border-color: #b45309; }
+    .ml-pill.on-road { background: var(--green); color: #fff; border-color: var(--green); }
+    .ml-pill.on-elig { background: var(--green-bg); color: var(--green); border-color: var(--green-bd); }
+    .ml-search {
+      flex: 1; min-width: 170px; max-width: 260px; padding: 6px 10px; font-size: 0.8rem;
+      border: 1px solid var(--rule); border-radius: 5px; background: #fff; color: var(--ink);
+    }
+    .ml-wing {
+      display: inline-flex; background: #e8e5dc; border-radius: 6px; padding: 2px; gap: 2px;
+    }
+    .ml-wing button {
+      border: none; background: transparent; padding: 4px 8px; border-radius: 4px;
+      font-size: 0.72rem; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    .ml-wing button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+    .map-split {
+      display: grid; grid-template-columns: 1.62fr 1fr; height: 640px; min-height: 540px;
+    }
+    .map-canvas-wrap { position: relative; border-right: 1px solid var(--rule); background: #d8e5ee; min-height: 420px; }
+    #cfsMap { width: 100%; height: 100%; z-index: 1; }
+    .map-basemap-sw {
+      position: absolute; top: 10px; right: 10px; z-index: 500;
+      display: inline-flex; background: rgba(255,255,255,0.95); border: 1px solid var(--rule);
+      border-radius: 6px; padding: 2px; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .map-basemap-sw button {
+      border: none; background: transparent; padding: 4px 8px; font-size: 0.7rem; font-weight: 700;
+      color: var(--muted); cursor: pointer; border-radius: 4px;
+    }
+    .map-basemap-sw button.on { background: var(--ink); color: #fff; }
+    .map-legend {
+      position: absolute; bottom: 12px; left: 12px; z-index: 500;
+      background: rgba(250,249,245,0.95); border: 1px solid var(--rule); border-radius: 6px;
+      padding: 6px 10px; font-size: 0.7rem; font-weight: 700; display: flex; gap: 10px; flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Right CFS Inspector */
+    .map-insp { display: flex; flex-direction: column; background: var(--bg); min-height: 0; overflow: hidden; }
+    .mi-head { padding: 12px 14px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+    .mi-icao-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .mi-icao { font-family: var(--mono); font-weight: 800; font-size: 0.78rem; background: var(--navy); color: #fff; padding: 2px 7px; border-radius: 4px; }
+    .mi-title { font-size: 0.98rem; font-weight: 800; color: var(--ink); }
+    .mi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .mi-tabs {
+      display: flex; gap: 4px; padding: 8px 12px; background: var(--paper2); border-bottom: 1px solid var(--rule);
+    }
+    .mi-tabs button {
+      border: 1px solid transparent; background: transparent; padding: 4px 9px; border-radius: 5px;
+      font-size: 0.74rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .mi-tabs button.on { background: var(--ink); color: #fff; }
+    .mi-list {
+      flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .mi-card {
+      background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 9px 10px;
+    }
+    .mi-card.wish { border-left: 3.5px solid #d97706; }
+    .mi-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .mi-card-name { font-size: 0.84rem; font-weight: 800; color: var(--ink); cursor: pointer; }
+    .mi-card-name:hover { text-decoration: underline; }
+    .mi-card-meta { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+    .mi-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .mi-actions { display: flex; gap: 5px; }
+    .mi-btn {
+      font-size: 0.69rem; font-weight: 700; padding: 3px 7px; border-radius: 4px;
+      border: 1px solid var(--rule); background: var(--paper2); color: var(--ink); cursor: pointer;
+    }
+    .mi-btn.saved { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+    .mi-btn.in-trip { background: var(--green-bg); border-color: var(--green-bd); color: var(--green); }
+
+    .mi-road {
+      margin: 8px 12px 12px; background: var(--ink); color: #fff; border-radius: 7px; padding: 10px 12px;
+    }
+    .mi-road-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; font-weight: 800; color: #86efac; }
+    .mi-road-stops { font-family: var(--mono); font-size: 0.71rem; color: #d7e2ee; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mi-road-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .mi-road-btns a, .mi-road-btns button {
+      flex: 1; text-align: center; text-decoration: none; font-size: 0.72rem; font-weight: 800;
+      padding: 6px 8px; border-radius: 5px; border: none; cursor: pointer;
+    }
+    .mi-road-g { background: #16a34a; color: #fff; }
+    .mi-road-a { background: #264360; color: #fff; }
+
+    /* Custom Leaflet Markers */
+    .apt-pin {
+      background: #1d3557; color: #fff; font-family: var(--mono); font-weight: 800; font-size: 10px;
+      padding: 2px 5px; border-radius: 4px; border: 1.5px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+      white-space: nowrap; text-align: center; line-height: 1.2;
+    }
+    .apt-pin.selected { background: #c42828; transform: scale(1.12); z-index: 900 !important; }
+    .apt-pin.minor { background: rgba(29,53,87,0.76); font-size: 9px; padding: 1px 4px; }
+    .apt-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #1d3557;
+      border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); cursor: pointer;
+    }
+    .apt-dot.empty { width: 7px; height: 7px; background: rgba(29,53,87,0.45); border-width: 1px; }
+    .wish-pin {
+      background: #d97706; color: #fff; width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .road-pin {
+      background: #15803d; color: #fff; width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid #fff; display: grid; place-items: center; font-family: var(--mono);
+      font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+      background-color: rgba(20, 25, 35, 0.25) !important;
+    }
+    .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
+      background-color: rgba(20, 25, 35, 0.88) !important; color: #fff !important;
+      font-family: var(--mono) !important; font-weight: 800 !important; font-size: 11px !important;
+    }
+
+    @media (max-width: 860px) {
+      .map-layerbar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 8px 10px; }
+      .map-layerbar::-webkit-scrollbar { display: none; }
+      .ml-search { min-width: 155px; font-size: 16px; }
+      .map-split { grid-template-columns: 1fr; height: auto; }
+      .map-canvas-wrap { height: 50vh; min-height: 330px; border-right: none; border-bottom: 1px solid var(--rule); }
+      .map-insp { max-height: 520px; }
+      .map-legend { font-size: 0.65rem; gap: 7px; padding: 5px 8px; }
+    }
   </style>
 </head>
 <body>
@@ -297,6 +443,7 @@
   <nav class="nav">
     <button class="active" data-view="start">Start</button>
     <button data-view="matcher">Directory (<span id="navDirCount">…</span>)</button>
+    <button data-view="map">Map</button>
     <button data-view="roadtrip">Pipeline &amp; Road-Trip (<span id="tabCartCount">0</span>)</button>
     <button data-view="spec">1-Page Spec Sheet</button>
     <button data-view="compare">Compare (<span id="cmpCount">0</span>)</button>
@@ -482,7 +629,62 @@
   </section>
 
   <!-- VIEW 2: APPLICATION PIPELINE & ROAD-TRIP CART -->
-  <section id="view-roadtrip" class="view">
+    <!-- VIEW: SPLIT CFS ATLAS MAP -->
+  <section id="view-map" class="view">
+    <div class="map-shell">
+      <div class="map-layerbar">
+        <button class="ml-pill on-ops" id="mlOps" type="button">● Operators (<span id="mlOpsCount">…</span>)</button>
+        <button class="ml-pill on-apt" id="mlApt" type="button">✈ Airports (<span id="mlAptCount">380</span>)</button>
+        <button class="ml-pill on-wish" id="mlWish" type="button">★ Wish List (<span id="mlWishCount">0</span>)</button>
+        <button class="ml-pill on-road" id="mlRoad" type="button">🛣 Road-Trip (<span id="mlRoadCount">0</span>)</button>
+        <button class="ml-pill" id="mlAllApts" type="button" title="Toggle all 2,557 open Canadian airports/heliports/seaplane bases">All 2,557 Apts</button>
+        <input class="ml-search" id="mlSearch" type="search" placeholder="Jump to ICAO (CYUL, CYQT) or operator…" />
+        <div class="ml-wing" id="mlWing">
+          <button type="button" class="on" data-wing="FIXED">Fixed-Wing</button>
+          <button type="button" data-wing="ROTOR">Rotorcraft</button>
+          <button type="button" data-wing="ALL">All</button>
+        </div>
+        <button class="ml-pill" id="mlElig" type="button">✓ Eligible Only</button>
+      </div>
+
+      <div class="map-split">
+        <div class="map-canvas-wrap">
+          <div id="cfsMap"></div>
+          <div class="map-basemap-sw" id="mapBasemapSw">
+            <button type="button" class="on" data-base="light">CFS Light</button>
+            <button type="button" data-base="streets">Streets</button>
+            <button type="button" data-base="topo">Topo</button>
+          </div>
+          <div class="map-legend">
+            <span>● Operator Cluster</span>
+            <span style="color:var(--navy)">✈ Airport Base</span>
+            <span style="color:#b45309">★ Wish List</span>
+            <span style="color:var(--green)">━ Road-Trip</span>
+          </div>
+        </div>
+
+        <aside class="map-insp">
+          <div class="mi-head">
+            <div class="mi-icao-row">
+              <span class="mi-icao" id="miIcao">CANADA</span>
+              <span style="font-size:0.72rem;font-weight:800;color:var(--navy)" id="miCountBadge">Click any airport pin</span>
+            </div>
+            <div class="mi-title" id="miTitle">Select a Canadian Airport</div>
+            <div class="mi-sub" id="miSub">Tap any blue ICAO airport pin to see operators based there, or switch to Wish List / Road-Trip.</div>
+          </div>
+          <div class="mi-tabs" id="miTabs">
+            <button type="button" class="on" data-mtab="airport">Based Here (<span id="miTabApt">0</span>)</button>
+            <button type="button" data-mtab="wishlist">Wish List (<span id="miTabWish">0</span>)</button>
+            <button type="button" data-mtab="roadtrip">Road-Trip (<span id="miTabRoad">0</span>)</button>
+          </div>
+          <div class="mi-list" id="miList"></div>
+          <div class="mi-road" id="miRoadBox"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+<section id="view-roadtrip" class="view">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <div>
@@ -591,6 +793,8 @@
   <div class="modal" id="modalContent"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 let OPERATORS = [];
 let FILTERED = [];
@@ -687,6 +891,7 @@ document.querySelectorAll('.nav button').forEach(b => {
     if (b.dataset.view === 'roadtrip'){ renderKanban(); renderCart(); }
     if (b.dataset.view === 'spec') renderSpecSheet();
     if (b.dataset.view === 'compare') renderCompare();
+    if (b.dataset.view === 'map') openMapView();
     window.scrollTo({top:0, behavior:'instant'});
   };
 });
@@ -1547,8 +1752,396 @@ function renderSpecSheet(){
   });
 });
 
+// === SPLIT CFS ATLAS MAP VIEW (OPTION 1) ===
+let AIRPORTS = [];
+let AIRPORTS_BY_IDENT = {};
+let cfsMap = null;
+let mapTileLayer = null;
+let mapLayers = { ops: true, apt: true, wish: true, road: true };
+let mapShowAllApts = false;
+let mapWing = 'FIXED';
+let mapEligOnly = false;
+let mapSearchQ = '';
+let mapSelectedIcao = null;
+let mapInspTab = 'airport';
+let mapClusterGroup = null;
+let mapAptGroup = null;
+let mapWishGroup = null;
+let mapRoadGroup = null;
+
+function makeBasemapLayer(kind){
+  if (kind === 'streets'){
+    return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri', maxZoom: 18
+    });
+  }
+  if (kind === 'topo'){
+    return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri', maxZoom: 18
+    });
+  }
+  return L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri', maxZoom: 16
+    }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '', maxZoom: 16, pane: 'overlayPane'
+    })
+  ]);
+}
+
+function haversineKm(lat1, lon1, lat2, lon2){
+  const R = 6371;
+  const toR = d => d * Math.PI / 180;
+  const dLat = toR(lat2 - lat1), dLon = toR(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toR(lat1))*Math.cos(toR(lat2))*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function isWishlisted(id){
+  return !!PIPELINE[id] || CART.includes(id);
+}
+window.toggleMapWishlist = id => {
+  if (PIPELINE[id]){
+    delete PIPELINE[id];
+  } else {
+    PIPELINE[id] = { stage: 'saved', date: todayIso(), notes: '' };
+  }
+  savePipeline();
+  if (cfsMap) renderMapLayers();
+};
+window.toggleMapRoadStop = id => {
+  toggleCart(id);
+  if (cfsMap) renderMapLayers();
+};
+window.selectMapAirport = ident => {
+  const a = AIRPORTS_BY_IDENT[ident];
+  if (!a) return;
+  mapSelectedIcao = ident;
+  mapInspTab = 'airport';
+  document.querySelectorAll('#miTabs button').forEach(b => b.classList.toggle('on', b.dataset.mtab === 'airport'));
+  if (cfsMap && a.lat && a.lon){
+    const z = Math.max(cfsMap.getZoom(), 7);
+    cfsMap.setView([a.lat, a.lon], z, { animate: true });
+  }
+  renderMapLayers();
+};
+window.focusMapOperator = id => {
+  const o = OPERATORS.find(x => x.id === id);
+  if (!o || !cfsMap) return;
+  if (o.lat && o.lon){
+    cfsMap.setView([o.lat, o.lon], Math.max(cfsMap.getZoom(), 9), { animate: true });
+  }
+  openProfile(id);
+};
+
+function getMapFilteredOps(){
+  const q = mapSearchQ.trim().toLowerCase();
+  return OPERATORS.filter(o => {
+    if (!o.lat || !o.lon) return false;
+    if (!matchesWing(o, mapWing)) return false;
+    if (mapEligOnly && getEligibility(o).tier !== 0) return false;
+    if (q){
+      const hay = `${o.name} ${o.city||''} ${o.prov||''} ${o.primaryIcao||''} ${(o.baseIcaos||[]).join(' ')} ${(o.fleet||[]).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function initCfsMap(){
+  if (cfsMap || typeof L === 'undefined') return;
+  cfsMap = L.map('cfsMap', { center: [54.5, -96.5], zoom: 4, minZoom: 3, maxZoom: 17 });
+  mapTileLayer = makeBasemapLayer('light').addTo(cfsMap);
+
+  mapClusterGroup = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 48, showCoverageOnHover: false });
+  mapAptGroup = L.layerGroup();
+  mapWishGroup = L.layerGroup();
+  mapRoadGroup = L.layerGroup();
+  cfsMap.on('zoomend', () => renderMapLayers());
+
+  // Wire controls once
+  $('mlOps').onclick = () => { mapLayers.ops = !mapLayers.ops; $('mlOps').classList.toggle('on-ops', mapLayers.ops); renderMapLayers(); };
+  $('mlApt').onclick = () => { mapLayers.apt = !mapLayers.apt; $('mlApt').classList.toggle('on-apt', mapLayers.apt); renderMapLayers(); };
+  $('mlWish').onclick = () => { mapLayers.wish = !mapLayers.wish; $('mlWish').classList.toggle('on-wish', mapLayers.wish); renderMapLayers(); };
+  $('mlRoad').onclick = () => { mapLayers.road = !mapLayers.road; $('mlRoad').classList.toggle('on-road', mapLayers.road); renderMapLayers(); };
+  $('mlAllApts').onclick = () => {
+    mapShowAllApts = !mapShowAllApts;
+    $('mlAllApts').classList.toggle('on-apt', mapShowAllApts);
+    renderMapLayers();
+  };
+  $('mlElig').onclick = () => {
+    mapEligOnly = !mapEligOnly;
+    $('mlElig').classList.toggle('on-elig', mapEligOnly);
+    renderMapLayers();
+  };
+  document.querySelectorAll('#mlWing button').forEach(b => {
+    b.onclick = () => {
+      mapWing = b.dataset.wing;
+      document.querySelectorAll('#mlWing button').forEach(x => x.classList.toggle('on', x === b));
+      renderMapLayers();
+    };
+  });
+  document.querySelectorAll('#mapBasemapSw button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#mapBasemapSw button').forEach(x => x.classList.toggle('on', x === b));
+      if (mapTileLayer) cfsMap.removeLayer(mapTileLayer);
+      mapTileLayer = makeBasemapLayer(b.dataset.base).addTo(cfsMap);
+    };
+  });
+  document.querySelectorAll('#miTabs button').forEach(b => {
+    b.onclick = () => {
+      mapInspTab = b.dataset.mtab;
+      document.querySelectorAll('#miTabs button').forEach(x => x.classList.toggle('on', x === b));
+      renderMapInspector();
+    };
+  });
+  $('mlSearch').addEventListener('input', () => {
+    mapSearchQ = $('mlSearch').value || '';
+    const code = mapSearchQ.trim().toUpperCase();
+    if (code.length >= 3 && AIRPORTS_BY_IDENT[code]){
+      mapSelectedIcao = code;
+      const a = AIRPORTS_BY_IDENT[code];
+      cfsMap.setView([a.lat, a.lon], 8, { animate: true });
+    }
+    renderMapLayers();
+  });
+
+  // Default selected airport: CYUL if present, else top airport with operators
+  if (!mapSelectedIcao){
+    mapSelectedIcao = AIRPORTS_BY_IDENT['CYUL'] ? 'CYUL' : (AIRPORTS.find(a => (a.operatorIds||[]).length)?.ident || null);
+  }
+}
+
+function openMapView(){
+  initCfsMap();
+  setTimeout(() => {
+    if (cfsMap){
+      cfsMap.invalidateSize();
+      renderMapLayers();
+    }
+  }, 60);
+}
+
+function renderMapLayers(){
+  if (!cfsMap) return;
+  const ops = getMapFilteredOps();
+  const opById = {};
+  OPERATORS.forEach(o => { opById[o.id] = o; });
+  const filteredIds = new Set(ops.map(o => o.id));
+
+  $('mlOpsCount').textContent = ops.length.toLocaleString();
+
+  // 1. Operator address dots (clustered)
+  mapClusterGroup.clearLayers();
+  if (mapLayers.ops){
+    const markers = [];
+    ops.forEach(o => {
+      const w = getWingClass(o);
+      const color = o.subpart === '406' ? '#b45309' : (w === 'ROTOR' ? '#c42828' : '#1d3557');
+      const m = L.circleMarker([o.lat, o.lon], {
+        radius: 6, color: '#ffffff', weight: 1.5, fillColor: color, fillOpacity: 0.92
+      });
+      const el = getEligibility(o);
+      m.bindPopup(`
+        <div style="font-family:var(--sans);min-width:190px;">
+          <div style="font-weight:800;font-size:13px;color:#141923;">${o.name}</div>
+          <div style="font-size:11px;color:#5a6473;margin:2px 0;">CARs ${o.subpart} · ${o.primaryIcao || o.city || ''} · ${o.fleetCount} AC</div>
+          <div style="font-size:11px;font-weight:700;color:${el.tier===0?'#166534':'#5a6473'};margin-bottom:6px;">${el.label}</div>
+          <div style="display:flex;gap:5px;">
+            <button onclick="openProfile('${o.id}')" style="flex:1;padding:4px 7px;border:none;border-radius:4px;background:#141923;color:#fff;font-size:11px;font-weight:700;cursor:pointer;">Profile</button>
+            <button onclick="toggleMapWishlist('${o.id}')" style="padding:4px 7px;border:1px solid #d6d2c7;border-radius:4px;background:#fff;font-size:11px;font-weight:700;cursor:pointer;">${isWishlisted(o.id)?'★ Saved':'☆ Save'}</button>
+          </div>
+        </div>`);
+      markers.push(m);
+    });
+    mapClusterGroup.addLayers(markers);
+    if (!cfsMap.hasLayer(mapClusterGroup)) cfsMap.addLayer(mapClusterGroup);
+  } else if (cfsMap.hasLayer(mapClusterGroup)) {
+    cfsMap.removeLayer(mapClusterGroup);
+  }
+
+  // 2. Clickable Canadian Airports
+  mapAptGroup.clearLayers();
+  let shownApts = 0;
+  if (mapLayers.apt){
+    const q = mapSearchQ.trim().toLowerCase();
+    AIRPORTS.forEach(a => {
+      if (!a.lat || !a.lon) return;
+      const baseIds = a.operatorIds || [];
+      const matchingCount = baseIds.filter(id => filteredIds.has(id)).length;
+      if (!mapShowAllApts && baseIds.length === 0) return;
+      if (q && !`${a.ident} ${a.name} ${a.municipality||''} ${a.prov||''}`.toLowerCase().includes(q) && matchingCount === 0) return;
+      shownApts++;
+      const zoom = cfsMap.getZoom();
+      const isSel = a.ident === mapSelectedIcao;
+      const showLabel = isSel || (zoom >= 8) || (zoom >= 6 && baseIds.length >= 3) || (baseIds.length >= 10);
+      let icon;
+      if (showLabel){
+        const label = baseIds.length ? `${a.ident} · ${matchingCount}` : a.ident;
+        icon = L.divIcon({
+          className: '',
+          html: `<div class="apt-pin ${isSel?'selected':''} ${baseIds.length < 5 && !isSel?'minor':''}">${label}</div>`,
+          iconSize: null,
+          iconAnchor: [24, 10]
+        });
+      } else {
+        icon = L.divIcon({
+          className: '',
+          html: `<div class="apt-dot ${baseIds.length===0?'empty':''}"></div>`,
+          iconSize: [10, 10],
+          iconAnchor: [5, 5]
+        });
+      }
+      const m = L.marker([a.lat, a.lon], { icon, zIndexOffset: isSel ? 900 : (baseIds.length ? 300 : 100) });
+      m.on('click', () => selectMapAirport(a.ident));
+      m.bindTooltip(`${a.ident} — ${a.name} (${matchingCount} matching / ${baseIds.length} total ops)`, { direction: 'top', offset: [0, -10] });
+      mapAptGroup.addLayer(m);
+    });
+    if (!cfsMap.hasLayer(mapAptGroup)) cfsMap.addLayer(mapAptGroup);
+  } else if (cfsMap.hasLayer(mapAptGroup)) {
+    cfsMap.removeLayer(mapAptGroup);
+  }
+  $('mlAptCount').textContent = shownApts.toLocaleString();
+
+  // 3. Wish List / Pipeline Layer
+  mapWishGroup.clearLayers();
+  const wishOps = OPERATORS.filter(o => isWishlisted(o.id) && o.lat && o.lon);
+  $('mlWishCount').textContent = wishOps.length;
+  if (mapLayers.wish){
+    wishOps.forEach(o => {
+      const icon = L.divIcon({ className: '', html: '<div class="wish-pin">★</div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+      const m = L.marker([o.lat, o.lon], { icon, zIndexOffset: 650 });
+      m.on('click', () => openProfile(o.id));
+      m.bindTooltip(`★ ${o.name} (${o.primaryIcao || o.city || ''})`, { direction: 'top', offset: [0, -12] });
+      mapWishGroup.addLayer(m);
+    });
+    if (!cfsMap.hasLayer(mapWishGroup)) cfsMap.addLayer(mapWishGroup);
+  } else if (cfsMap.hasLayer(mapWishGroup)) {
+    cfsMap.removeLayer(mapWishGroup);
+  }
+
+  // 4. Road-Trip Route Layer
+  mapRoadGroup.clearLayers();
+  const roadOps = CART.map(id => opById[id]).filter(o => o && o.lat && o.lon);
+  $('mlRoadCount').textContent = roadOps.length;
+  if (mapLayers.road && roadOps.length){
+    const latlngs = roadOps.map(o => [o.lat, o.lon]);
+    if (latlngs.length >= 2){
+      L.polyline(latlngs, { color: '#15803d', weight: 3.5, dashArray: '8, 6', opacity: 0.9 }).addTo(mapRoadGroup);
+    }
+    roadOps.forEach((o, i) => {
+      const icon = L.divIcon({ className: '', html: `<div class="road-pin">${i+1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+      const m = L.marker([o.lat, o.lon], { icon, zIndexOffset: 800 });
+      m.on('click', () => openProfile(o.id));
+      m.bindTooltip(`Stop ${i+1}: ${o.name} (${o.primaryIcao || o.city || ''})`, { direction: 'top', offset: [0, -12] });
+      mapRoadGroup.addLayer(m);
+    });
+    if (!cfsMap.hasLayer(mapRoadGroup)) cfsMap.addLayer(mapRoadGroup);
+  } else if (cfsMap.hasLayer(mapRoadGroup)) {
+    cfsMap.removeLayer(mapRoadGroup);
+  }
+
+  renderMapInspector();
+}
+
+function renderMapInspector(){
+  const opById = {};
+  OPERATORS.forEach(o => { opById[o.id] = o; });
+  const apt = mapSelectedIcao ? AIRPORTS_BY_IDENT[mapSelectedIcao] : null;
+  const aptOps = apt ? (apt.operatorIds || []).map(id => opById[id]).filter(Boolean).filter(o => matchesWing(o, mapWing)) : [];
+  const wishOps = OPERATORS.filter(o => isWishlisted(o.id));
+  const roadOps = CART.map(id => opById[id]).filter(Boolean);
+
+  $('miTabApt').textContent = aptOps.length;
+  $('miTabWish').textContent = wishOps.length;
+  $('miTabRoad').textContent = roadOps.length;
+
+  if (apt){
+    const eligCount = aptOps.filter(o => getEligibility(o).tier === 0).length;
+    $('miIcao').textContent = apt.ident + (apt.iata ? ` / ${apt.iata}` : '');
+    $('miCountBadge').textContent = `${aptOps.length} Operator${aptOps.length===1?'':'s'} Shown`;
+    $('miTitle').textContent = apt.name;
+    $('miSub').textContent = `${apt.municipality ? apt.municipality + ', ' : ''}${apt.prov || 'CA'} · ${eligCount} eligible for ${PILOT.tt}h TT`;
+  } else {
+    $('miIcao').textContent = 'CANADA';
+    $('miCountBadge').textContent = `${OPERATORS.length} Operators`;
+    $('miTitle').textContent = 'Click any Airport Pin';
+    $('miSub').textContent = 'Tap an ICAO airport badge on the chart to inspect operators based there.';
+  }
+
+  const listEl = $('miList');
+  const activeOps = mapInspTab === 'wishlist' ? wishOps : (mapInspTab === 'roadtrip' ? roadOps : aptOps);
+  if (!activeOps.length){
+    const msg = mapInspTab === 'wishlist'
+      ? 'No operators on your Wish List yet. Tap <strong>☆ Wish List</strong> on any operator card to star it.'
+      : mapInspTab === 'roadtrip'
+      ? 'Your Road-Trip route is empty. Tap <strong>+ Road-Trip</strong> on any operator or load the NW Ontario preset below.'
+      : 'No matching operators under the current Fixed-Wing/Rotorcraft filter at this airport. Switch to <strong>All</strong> or pick another ICAO pin.';
+    listEl.innerHTML = `<div class="meta" style="padding:14px 4px;line-height:1.5;">${msg}</div>`;
+  } else {
+    listEl.innerHTML = activeOps.map((o, idx) => {
+      const el = getEligibility(o);
+      const wish = isWishlisted(o.id);
+      const inCart = CART.includes(o.id);
+      const fleetTxt = (o.fleet || []).slice(0, 3).join(', ') || 'Fleet on file';
+      return `
+        <div class="mi-card ${wish ? 'wish' : ''}">
+          <div class="mi-card-top">
+            <span class="mi-card-name" onclick="focusMapOperator('${o.id}')">${mapInspTab==='roadtrip' ? (idx+1)+'. ' : ''}${o.name}</span>
+            <span class="badge">CARs ${o.subpart}</span>
+          </div>
+          <div class="mi-card-meta">${fleetTxt} · ${o.fleetCount} AC · ${o.primaryIcao || o.city || ''}</div>
+          <div class="mi-card-foot">
+            <span class="badge ${el.cls}" style="font-size:0.65rem;">${el.label}</span>
+            <div class="mi-actions">
+              <button class="mi-btn ${wish?'saved':''}" onclick="toggleMapWishlist('${o.id}')">${wish?'★ Saved':'☆ Wish'}</button>
+              <button class="mi-btn ${inCart?'in-trip':''}" onclick="toggleMapRoadStop('${o.id}')">${inCart?'✓ Trip':'+ Trip'}</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Pinned Road-Trip Box
+  const roadBox = $('miRoadBox');
+  if (!roadOps.length){
+    roadBox.innerHTML = `
+      <div class="mi-road-top"><span>🛣 ROAD-TRIP ROUTE</span><span>0 STOPS</span></div>
+      <div class="mi-road-stops">Add operators with + Trip to draw your driving route</div>
+      <div class="mi-road-btns">
+        <button class="mi-road-g" onclick="$('btnPresetNWON').click();renderMapLayers();">Load NW Ontario Preset (6 Stops)</button>
+      </div>`;
+  } else {
+    let km = 0;
+    for (let i = 1; i < roadOps.length; i++){
+      if (roadOps[i-1].lat && roadOps[i].lat) km += haversineKm(roadOps[i-1].lat, roadOps[i-1].lon, roadOps[i].lat, roadOps[i].lon) * 1.22;
+    }
+    const stopsLabel = roadOps.map((o, i) => `${i+1}. ${o.primaryIcao || o.city || o.name.slice(0,12)}`).join(' → ');
+    const addrs = roadOps.slice(0, 9).map(o => o.address || o.primaryBase);
+    const origin = encodeURIComponent(addrs[0]);
+    const dest = encodeURIComponent(addrs[addrs.length - 1]);
+    const wps = addrs.slice(1, -1).map(encodeURIComponent).join('|');
+    const gUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${wps?'&waypoints='+wps:''}&travelmode=driving`;
+    const aUrl = `https://maps.apple.com/?saddr=${origin}&daddr=${addrs.slice(1).map(encodeURIComponent).join('+to:') || dest}&dirflg=d`;
+    roadBox.innerHTML = `
+      <div class="mi-road-top"><span>🛣 ACTIVE ROAD-TRIP (${roadOps.length} STOPS)</span><span>${km ? '~' + Math.round(km).toLocaleString() + ' km' : '1 stop'}</span></div>
+      <div class="mi-road-stops" title="${stopsLabel}">${stopsLabel}</div>
+      <div class="mi-road-btns">
+        <a class="mi-road-g" target="_blank" rel="noopener" href="${gUrl}">Google Maps ↗</a>
+        <a class="mi-road-a" target="_blank" rel="noopener" href="${aUrl}">Apple Maps ↗</a>
+      </div>`;
+  }
+}
+
 // Boot: load live Transport Canada CCAR JSON
-fetch('./data/operators.json').then(r => r.json()).then(d => {
+Promise.all([
+  fetch('./data/operators.json').then(r => r.json()),
+  fetch('./data/canadian_airports.json').then(r => r.json()).catch(() => ({ airports: [] }))
+]).then(([d, aptData]) => {
+  AIRPORTS = aptData.airports || [];
+  AIRPORTS_BY_IDENT = {};
+  AIRPORTS.forEach(a => { AIRPORTS_BY_IDENT[a.ident] = a; });
   OPERATORS = d.operators || [];
   $('dataStamp').textContent = `LIVE TRANSPORT CANADA CCAR (${d.updated || '2026-12-28'}) · ${OPERATORS.length.toLocaleString()} OPERATORS · ${(d.totalCommercialAircraft||0).toLocaleString()} AIRCRAFT`;
   $('navDirCount').textContent = OPERATORS.length.toLocaleString();
