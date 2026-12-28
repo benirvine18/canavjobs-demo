@@ -895,32 +895,55 @@ function ensurePipelineSync(){
 
 function getEligibility(o){
   const tt = Number(PILOT.tt) || 0;
+  const floatH = Number(PILOT.floatH) || 0;
   const has = r => (PILOT.ratings || []).includes(r);
-  // Parse explicit numeric minHoursFo if researched, else use Canadian CARs baseline (clearly marked Est.)
+  const hasCplOrAtpl = has('CPL') || has('ATPL') || tt >= 200;
+  const hasIatraOrAtpl = has('IATRA') || has('ATPL');
   const explicitFo = o.minHoursFo ? parseInt(String(o.minHoursFo).replace(/[^0-9]/g, ''), 10) : NaN;
-  const isEst = isNaN(explicitFo);
+  const hasVerifiedMin = !isNaN(explicitFo) && explicitFo > 0;
 
   if (o.subpart === '406'){
-    if (has('Instructor')) return { tier: 0, cls: 'ok', label: '✓ Eligible (Instructor)', gap: 0 };
-    return { tier: 1, cls: 'accent', label: 'Training / FTU', gap: 0 };
+    if (has('Instructor')) return { tier: 0, cls: 'ok', label: '✓ CARs-Eligible (Instructor)', gap: 0 };
+    return { tier: 1, cls: 'accent', label: 'Training / FTU (Needs Instructor)', gap: 0 };
   }
-  const baseMin = !isNaN(explicitFo) ? explicitFo : (o.subpart === '705' ? 1000 : o.subpart === '704' ? 500 : 250);
-  const needsIfr = (o.subpart === '704' || o.subpart === '705');
-  const missingIfr = needsIfr && !has('Gr1 IFR');
-  const gap = Math.max(0, baseMin - tt);
-  const tag = isEst ? 'Est.' : 'Min';
 
-  if (gap === 0 && !missingIfr){
-    return { tier: 0, cls: 'ok', label: `✓ Eligible Now (${tag} ${baseMin}h)`, gap: 0 };
+  const missions = [...(o.missionTypes || []), ...(o.tags || [])].join(' ').toLowerCase();
+  const isFloatOnly = missions.includes('float') && !missions.includes('scheduled') && !missions.includes('medevac') && o.subpart === '703';
+  const missingFloat = isFloatOnly && !has('Float') && floatH === 0;
+  const missingIfr = (o.subpart === '704' || o.subpart === '705') && !has('Gr1 IFR');
+  const missing705Exam = o.subpart === '705' && !hasIatraOrAtpl;
+
+  // 1. Verified published company minimums take priority
+  if (hasVerifiedMin){
+    const gap = Math.max(0, explicitFo - tt);
+    const missing = [];
+    if (missingIfr) missing.push('Gr1 IFR');
+    if (missing705Exam) missing.push('IATRA/ATPL');
+    if (missingFloat) missing.push('Float');
+    if (gap === 0 && !missing.length){
+      return { tier: 0, cls: 'ok', label: `✓ Verified Match (Min ${explicitFo}h)`, gap: 0 };
+    }
+    if (gap <= 150 && !missing.length){
+      const ramp = (o.subpart === '703' || (o.entrySeats||[]).includes('Ramp-to-Flight')) ? ' · Ramp Open' : '';
+      return { tier: 1, cls: 'warn', label: `⏱ ${gap}h Away (Min ${explicitFo}h${ramp})`, gap };
+    }
+    if (missing.length && gap <= 150){
+      return { tier: 1, cls: 'warn', label: `Needs ${missing.join(' + ')} (Min ${explicitFo}h)`, gap: gap + 50 };
+    }
+    return { tier: 2, cls: 'muted', label: `${gap}h to Verified Min ${explicitFo}h`, gap };
   }
-  if (gap <= 150 && !missingIfr){
-    const ramp = (o.subpart === '703' || (o.entrySeats||[]).includes('Ramp-to-Flight')) ? ' · Ramp Open' : '';
-    return { tier: 1, cls: 'warn', label: `⏱ ${gap}h Away (${tag} ${baseMin}h${ramp})`, gap };
+
+  // 2. Unverified company minimums: match strictly by CARs licence/rating requirements (no guessed hour cutoffs)
+  const missingCars = [];
+  if (!hasCplOrAtpl) missingCars.push('CPL');
+  if (missingIfr) missingCars.push('Gr1 IFR');
+  if (missing705Exam) missingCars.push('IATRA/ATPL');
+  if (missingFloat) missingCars.push('Float');
+
+  if (!missingCars.length){
+    return { tier: 0, cls: 'ok', label: '✓ CARs-Eligible (mins unverified)', gap: 0 };
   }
-  if (missingIfr && gap <= 150){
-    return { tier: 1, cls: 'warn', label: `Needs Gr1 IFR (${tag} ${baseMin}h)`, gap: gap + 50 };
-  }
-  return { tier: 2, cls: 'muted', label: `${gap}h to ${tag} ${baseMin}h`, gap };
+  return { tier: 2, cls: 'muted', label: `Needs ${missingCars.join(' + ')} (CARs ${o.subpart})`, gap: 200 };
 }
 
 const $ = id => document.getElementById(id);
