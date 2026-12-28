@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>CanAvJobs — Canadian Aviation Operator Directory &amp; Road-Trip Planner</title>
+  <title>CanOp Index — Canadian Aviation Operator Directory &amp; Road-Trip Planner</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
@@ -447,7 +447,7 @@
     <div class="logo">
       <div class="logo-mark">CA</div>
       <div>
-        <h1>CanAvJobs</h1>
+        <h1>CanOp Index</h1>
         <div class="sub" id="dataStamp">LOADING LIVE TRANSPORT CANADA CCAR DIRECTORY…</div>
       </div>
     </div>
@@ -1282,7 +1282,7 @@ window.trackCareerClick = id => {
 function buildCareerHref(o, isFTU){
   if (o.careersUrl && /^https?:\/\//i.test(o.careersUrl)){
     const sep = o.careersUrl.includes('?') ? '&' : '?';
-    return `${o.careersUrl}${sep}utm_source=canavjobs&utm_medium=directory`;
+    return `${o.careersUrl}${sep}utm_source=canopindex&utm_medium=directory`;
   }
   const q = isFTU ? `${o.name} flight school admissions Canada` : `${o.name} pilot careers Canada`;
   return 'https://www.google.com/search?q=' + encodeURIComponent(q);
@@ -1836,7 +1836,7 @@ function renderSpecSheet(){
   $('specPreview').innerHTML = `
     <div class="spec-head">
       <div>
-        <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--red);letter-spacing:0.06em;">CANADIAN PILOT SPEC SHEET · CANAVJOBS STANDARD FORMAT</div>
+        <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--red);letter-spacing:0.06em;">CANADIAN PILOT SPEC SHEET · CANOP INDEX STANDARD FORMAT</div>
         <h2 style="margin:3px 0 2px;font-size:1.35rem;letter-spacing:-0.01em;">${(PILOT.name || 'CANADIAN COMMERCIAL PILOT').toUpperCase()}</h2>
         <div class="meta" style="color:var(--ink);">${PILOT.contact || ''} · Base: ${PILOT.base || 'Canada'}</div>
       </div>
@@ -1877,7 +1877,7 @@ function renderSpecSheet(){
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:0.68rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:8px;">
-      <span>Generated via CanAvJobs · Standardized Chief Pilot 1-Page Summary</span>
+      <span>Generated via CanOp Index · Standardized Chief Pilot 1-Page Summary</span>
       <span>Updated ${todayIso()}</span>
     </div>`;
 }
