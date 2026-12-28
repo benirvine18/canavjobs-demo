@@ -579,78 +579,119 @@ window.submitAnonDemo = (e, name) => {
   if (msg) msg.textContent = `✓ Saved locally (demo). Once Supabase is live, structured numbers for ${name} publish automatically at n ≥ 3 reports.`;
 };
 
-window.openProfile = id => {
-  const o = OPERATORS.find(x => x.id === id);
-  if (!o) return;
-  const st = getStatus(o);
-  const stClass = st === 'HIRING' ? 'ok' : (st === 'POOLING' ? 'warn' : 'muted');
-  const isFTU = o.subpart === '406';
-  const valOr = (v, fallback='Pending Research') => (v != null && String(v).trim() !== '') ? `<div class="v">${v}</div>` : `<div class="v pending">${fallback}</div>`;
-  const missions = (o.missionTypes && o.missionTypes.length) ? o.missionTypes : (o.ftuPrograms && o.ftuPrograms.length ? o.ftuPrograms : []);
-  const seats = (o.entrySeats && o.entrySeats.length) ? o.entrySeats : [];
-  const engines = (o.engineTypes && o.engineTypes.length) ? o.engineTypes.join(', ') : 'See CCAR';
-  const gMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || o.primaryBase)}`;
-  const aMap = `https://maps.apple.com/?q=${encodeURIComponent(o.address || o.primaryBase)}`;
+function renderFlightSchoolProfile(o, st, stClass, valOr, engines, gMap, aMap){
+  const programs = (o.ftuPrograms && o.ftuPrograms.length) ? o.ftuPrograms : [];
+  return `
+    <!-- 1. FTU HEADER -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--navy);font-weight:800;">CARs 406 · FLIGHT TRAINING UNIT (FTU)</span>
+          <span class="badge ${stClass}">Instructors: ${st}</span>
+          <span class="badge muted">Verified: ${o.lastVerified || 'Unverified'}</span>
+        </div>
+        <h2 style="margin:2px 0 4px;font-size:1.25rem;">${o.name}</h2>
+        <div class="meta">Primary Airport / HQ: ${o.primaryBase || o.prov} · TC CCAR Fleet: ${o.fleetCount} aircraft</div>
+      </div>
+      <button class="btn-ghost" onclick="document.getElementById('modalBg').classList.remove('open')">Close ✕</button>
+    </div>
 
-  const sec5Html = isFTU ? `
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="btn-ok" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Add to Road-Trip Cart'}</button>
+      <button class="btn-ghost" onclick="toggleCmp('${o.id}');openProfile('${o.id}')">${COMPARE.includes(o.id)?'✓ In Compare':'+ Compare'}</button>
+      <a class="btn-ghost" target="_blank" rel="noopener" href="${gMap}">Google Maps ↗</a>
+      <a class="btn-ghost" target="_blank" rel="noopener" href="${aMap}">Apple Maps ↗</a>
+    </div>
+
+    <!-- 2. CAMPUS, AIRPORT & ADMISSIONS -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr"><span>2. Campus, Airport &amp; Admissions</span><span class="meta">${o.prov}</span></div>
+      <div class="prof-sec-body">
+        <div class="kv-grid">
+          <div class="kv" style="grid-column:span 2;"><div class="k">School Address (TC CCAR)</div><div class="v" style="font-size:0.8rem;">${o.address || o.primaryBase}</div></div>
+          <div class="kv"><div class="k">Training Airports / Bases</div><div class="v" style="font-size:0.79rem;">${(o.bases && o.bases.length) ? o.bases.join(' · ') : (o.primaryBase || 'Pending Research')}</div></div>
+          <div class="kv"><div class="k">Website / Admissions</div>${o.careersUrl ? `<div class="v"><a href="${o.careersUrl}" target="_blank" rel="noopener">Visit School ↗</a></div>` : `<div class="v pending">Pending Research</div>`}</div>
+          <div class="kv"><div class="k">Walk-In / Tour Friendly</div>${valOr(o.walkInFriendly, 'Pending Research')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. TRAINING FLEET & SIMULATORS -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr"><span>3. Training Fleet &amp; Simulators (TC CCAR)</span><span class="meta">${o.fleetCount} active aircraft</span></div>
+      <div class="prof-sec-body">
+        <div class="kv-grid" style="margin-bottom:8px;">
+          <div class="kv"><div class="k">Training Fleet</div><div class="v">${o.fleetCount} aircraft</div></div>
+          <div class="kv"><div class="k">90-Day Fleet Adds</div><div class="v" style="color:${o.recent90dAdds>0?'var(--green)':'var(--ink)'};">${o.recent90dAdds > 0 ? '+'+o.recent90dAdds+' tails' : '0'}</div></div>
+          <div class="kv"><div class="k">Simulators (Redbird / FTD)</div>${valOr(o.simType, 'Pending Research')}</div>
+        </div>
+        <div class="fleet-grid">${(o.fleet||[]).map(f=>`<div class="fleet-row">${f}</div>`).join('')}</div>
+      </div>
+    </div>
+
+    <!-- 4. RATINGS & PROGRAMS OFFERED -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr"><span>4. Ratings, Programs &amp; Diploma Paths</span><span class="meta">CARs 406</span></div>
+      <div class="prof-sec-body">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          ${programs.length ? programs.map(p=>`<span class="badge accent">${p}</span>`).join('') : `<span class="badge muted">Programs (PPL / CPL / Multi / IFR / Float / Instructor): Pending Research</span>`}
+        </div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Integrated / College</div>${valOr(o.integratedProgram, 'Pending Research')}</div>
+          <div class="kv"><div class="k">In-House Examiners (DFTE)</div>${valOr(o.inHouseDfte, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Ground School Format</div>${valOr(o.groundSchool, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Student Waitlist</div>${valOr(o.waitlist, 'Pending Research')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. HOURLY RATES, ESTIMATES & INSTRUCTOR PATH -->
     <div class="prof-sec">
       <div class="prof-sec-hdr">
-        <span>5. FTU Rates &amp; Training (Structured · n ≥ 3)</span>
+        <span>5. Hourly Rates, Estimates &amp; Instructor Hiring (n ≥ 3)</span>
         <button class="btn-ghost" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleAnonForm('${o.id}')">Trained here? Add rates</button>
       </div>
       <div class="prof-sec-body">
         <div class="kv-grid">
-          <div class="kv"><div class="k">C172 Dual Wet</div>${valOr(o.ftuC172DualCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Single Dual Wet</div>${valOr(o.ftuC172DualCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Single Solo Wet</div>${valOr(o.ftuC172SoloCad, 'Needs 3+ reports')}</div>
           <div class="kv"><div class="k">Multi Dual Wet</div>${valOr(o.ftuMultiDualCad, 'Needs 3+ reports')}</div>
           <div class="kv"><div class="k">Instructor Rate</div>${valOr(o.instructorRateCad, 'Needs 3+ reports')}</div>
-          <div class="kv"><div class="k">0 → CPL Estimate</div>${valOr(o.cplEstCad, 'Pending Research')}</div>
-          <div class="kv"><div class="k">Sim / Redbird</div>${valOr(o.simType, 'Pending Research')}</div>
-          <div class="kv"><div class="k">Instructor Hire Path</div>${valOr(o.hiringInstructors, 'Pending Research')}</div>
-        </div>
-        <div id="anonFormBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);">
-          <form onsubmit="submitAnonDemo(event,'${o.name.replace(/'/g,"\\'")}')" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end;">
-            <label class="field">C172 Dual ($/hr)<input type="number" placeholder="e.g. 265" /></label>
-            <label class="field">Multi Dual ($/hr)<input type="number" placeholder="e.g. 460" /></label>
-            <label class="field">Instructor ($/hr)<input type="number" placeholder="e.g. 85" /></label>
-            <button type="submit" class="btn">Submit Numbers</button>
-          </form>
-          <div id="anonMsg" class="meta" style="color:var(--green);margin-top:6px;"></div>
-        </div>
-      </div>
-    </div>` : `
-    <div class="prof-sec">
-      <div class="prof-sec-hdr">
-        <span>5. Pay, Bonds &amp; Schedule (Structured · n ≥ 3 Quorum)</span>
-        <button class="btn-ghost" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleAnonForm('${o.id}')">Flown here? Add anonymous numbers</button>
-      </div>
-      <div class="prof-sec-body">
-        <div class="kv-grid">
-          <div class="kv"><div class="k">FO Pay (CAD/yr)</div>${valOr(o.foPayCad, 'Needs 3+ reports')}</div>
-          <div class="kv"><div class="k">CA Pay (CAD/yr)</div>${valOr(o.caPayCad, 'Needs 3+ reports')}</div>
-          <div class="kv"><div class="k">Training Bond</div>${valOr(o.bondCad ? '$'+o.bondCad + (o.bondMonths?' / '+o.bondMonths+'m':'') : '', 'Needs 3+ reports')}</div>
-          <div class="kv"><div class="k">Avg Upgrade Time</div>${valOr(o.upgradeMonths ? o.upgradeMonths+' mos' : '', 'Needs 3+ reports')}</div>
-          <div class="kv"><div class="k">Rotation / Sched</div>${valOr(o.rotation, 'Pending Research')}</div>
-          <div class="kv"><div class="k">Maint / Sched (1–5)</div>${valOr(o.ratingScore, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">0 → PPL / CPL Est.</div>${valOr(o.cplEstCad, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Hires Own Grads</div>${valOr(o.hiringInstructors, 'Pending Research')}</div>
         </div>
         <div id="anonFormBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);">
           <form onsubmit="submitAnonDemo(event,'${o.name.replace(/'/g,"\\'")}')" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;">
-            <label class="field">FO Pay (CAD)<input type="number" placeholder="e.g. 55000" /></label>
-            <label class="field">CA Pay (CAD)<input type="number" placeholder="e.g. 95000" /></label>
-            <label class="field">Bond ($ CAD)<input type="number" placeholder="0 if none" /></label>
-            <label class="field">Rotation<input type="text" placeholder="e.g. 14/14" /></label>
-            <button type="submit" class="btn">Submit Numbers</button>
+            <label class="field">Single Dual ($/hr)<input type="number" placeholder="e.g. 265" /></label>
+            <label class="field">Multi Dual ($/hr)<input type="number" placeholder="e.g. 460" /></label>
+            <label class="field">Instructor ($/hr)<input type="number" placeholder="e.g. 85" /></label>
+            <button type="submit" class="btn">Submit Rates</button>
           </form>
           <div id="anonMsg" class="meta" style="color:var(--green);margin-top:6px;"></div>
         </div>
       </div>
-    </div>`;
+    </div>
 
-  $('modalContent').innerHTML = `
+    <!-- 6. CFI VERIFICATION STRIP -->
+    <div class="verify-strip">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.68rem;font-weight:800;color:var(--navy);text-transform:uppercase;">6. Chief Flight Instructor (CFI) Verification</div>
+        <div style="font-size:0.82rem;color:var(--ink);font-weight:600;margin-top:2px;">Run ${o.name}? Claim &amp; update programs, rates, and instructor openings in 1 click.</div>
+      </div>
+      <button class="btn" onclick="jumpToChiefPilot('${o.id}')">Claim School Profile →</button>
+    </div>
+  `;
+}
+
+function renderAirOperatorProfile(o, st, stClass, valOr, engines, gMap, aMap){
+  const missions = (o.missionTypes && o.missionTypes.length) ? o.missionTypes : [];
+  const seats = (o.entrySeats && o.entrySeats.length) ? o.entrySeats : [];
+  return `
     <!-- 1. HEADER & STATUS -->
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
       <div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;">CARs ${o.subpart} (${o.subpartSource || 'TC CCAR'})</span>
+          <span style="font-family:var(--mono);font-size:0.72rem;color:var(--red);font-weight:800;">CARs ${o.subpart} AIR OPERATOR (${o.subpartSource || 'TC CCAR'})</span>
           <span class="badge ${stClass}">${st}</span>
           <span class="badge muted">Verified: ${o.lastVerified || 'Unverified'}</span>
         </div>
@@ -667,15 +708,15 @@ window.openProfile = id => {
       <a class="btn-ghost" target="_blank" rel="noopener" href="${aMap}">Apple Maps ↗</a>
     </div>
 
-    <!-- 2. BASES & HOW TO APPLY -->
+    <!-- 2. BASES, WALK-IN & HOW TO APPLY -->
     <div class="prof-sec">
-      <div class="prof-sec-hdr"><span>2. Bases &amp; How to Apply</span><span class="meta">${o.prov}</span></div>
+      <div class="prof-sec-hdr"><span>2. Bases, Road-Trip &amp; How to Apply</span><span class="meta">${o.prov}</span></div>
       <div class="prof-sec-body">
         <div class="kv-grid">
           <div class="kv" style="grid-column:span 2;"><div class="k">HQ Street Address (TC CCAR)</div><div class="v" style="font-size:0.8rem;">${o.address || o.primaryBase}</div></div>
-          <div class="kv"><div class="k">Registered Bases</div><div class="v" style="font-size:0.79rem;">${(o.bases && o.bases.length) ? o.bases.join(' · ') : (o.primaryBase || 'Pending Research')}</div></div>
+          <div class="kv"><div class="k">Crew Bases (ICAO)</div><div class="v" style="font-size:0.79rem;">${(o.bases && o.bases.length) ? o.bases.join(' · ') : (o.primaryBase || 'Pending Research')}</div></div>
           <div class="kv"><div class="k">Careers / Apply Page</div>${o.careersUrl ? `<div class="v"><a href="${o.careersUrl}" target="_blank" rel="noopener">Open Careers ↗</a></div>` : `<div class="v pending">Pending Research</div>`}</div>
-          <div class="kv"><div class="k">Application Method</div>${valOr(o.applyMethod, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Walk-In / Road-Trip Friendly</div>${valOr(o.walkInFriendly, 'Pending Research')}</div>
         </div>
       </div>
     </div>
@@ -699,8 +740,8 @@ window.openProfile = id => {
       <div class="prof-sec-hdr"><span>4. Operations, Entry Paths &amp; Hiring Minimums</span><span class="meta">CARs ${o.subpart}</span></div>
       <div class="prof-sec-body">
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-          ${missions.length ? missions.map(m=>`<span class="badge accent">${m}</span>`).join('') : `<span class="badge muted">${isFTU?'Training Programs':'Mission Sub-Types'}: Pending Research</span>`}
-          ${seats.length ? seats.map(s=>`<span class="badge ok">${s}</span>`).join('') : `<span class="badge muted">Seat Entry (Direct CA / FO): Pending Research</span>`}
+          ${missions.length ? missions.map(m=>`<span class="badge accent">${m}</span>`).join('') : `<span class="badge muted">Mission Sub-Types: Pending Research</span>`}
+          ${seats.length ? seats.map(s=>`<span class="badge ok">${s}</span>`).join('') : `<span class="badge muted">Seat Entry (Direct CA / FO / Ramp): Pending Research</span>`}
         </div>
         <div class="kv-grid">
           <div class="kv"><div class="k">FO Min Hours (TT)</div>${valOr(o.minHoursFo, 'Pending Research')}</div>
@@ -711,8 +752,33 @@ window.openProfile = id => {
       </div>
     </div>
 
-    <!-- 5. PAY / BONDS / FTU RATES -->
-    ${sec5Html}
+    <!-- 5. PAY, BONDS, UPGRADE & LIFESTYLE -->
+    <div class="prof-sec">
+      <div class="prof-sec-hdr">
+        <span>5. Pay, Bonds, Upgrade &amp; Lifestyle (n ≥ 3 Quorum)</span>
+        <button class="btn-ghost" style="padding:3px 8px;font-size:0.72rem;" onclick="toggleAnonForm('${o.id}')">Flown here? Add anonymous numbers</button>
+      </div>
+      <div class="prof-sec-body">
+        <div class="kv-grid">
+          <div class="kv"><div class="k">Yr 1 FO Pay (CAD)</div>${valOr(o.foPayCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Yr 1 CA Pay (CAD)</div>${valOr(o.caPayCad, 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Training Bond</div>${valOr(o.bondCad ? '$'+o.bondCad + (o.bondMonths?' / '+o.bondMonths+'m':'') : '', 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Avg Upgrade Time</div>${valOr(o.upgradeMonths ? o.upgradeMonths+' mos' : '', 'Needs 3+ reports')}</div>
+          <div class="kv"><div class="k">Rotation / Schedule</div>${valOr(o.rotation, 'Pending Research')}</div>
+          <div class="kv"><div class="k">Housing / Per Diem</div>${valOr(o.housingPerDiem, 'Pending Research')}</div>
+        </div>
+        <div id="anonFormBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule);">
+          <form onsubmit="submitAnonDemo(event,'${o.name.replace(/'/g,"\\'")}')" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;">
+            <label class="field">FO Pay (CAD)<input type="number" placeholder="e.g. 55000" /></label>
+            <label class="field">CA Pay (CAD)<input type="number" placeholder="e.g. 95000" /></label>
+            <label class="field">Bond ($ CAD)<input type="number" placeholder="0 if none" /></label>
+            <label class="field">Rotation<input type="text" placeholder="e.g. 14/14" /></label>
+            <button type="submit" class="btn">Submit Numbers</button>
+          </form>
+          <div id="anonMsg" class="meta" style="color:var(--green);margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- 6. MANAGER VERIFICATION STRIP -->
     <div class="verify-strip">
@@ -723,6 +789,21 @@ window.openProfile = id => {
       <button class="btn" onclick="jumpToChiefPilot('${o.id}')">Claim &amp; Update (1-Click) →</button>
     </div>
   `;
+}
+
+window.openProfile = id => {
+  const o = OPERATORS.find(x => x.id === id);
+  if (!o) return;
+  const st = getStatus(o);
+  const stClass = st === 'HIRING' ? 'ok' : (st === 'POOLING' ? 'warn' : 'muted');
+  const valOr = (v, fallback='Pending Research') => (v != null && String(v).trim() !== '') ? `<div class="v">${v}</div>` : `<div class="v pending">${fallback}</div>`;
+  const engines = (o.engineTypes && o.engineTypes.length) ? o.engineTypes.join(', ') : 'See CCAR';
+  const gMap = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || o.primaryBase)}`;
+  const aMap = `https://maps.apple.com/?q=${encodeURIComponent(o.address || o.primaryBase)}`;
+
+  $('modalContent').innerHTML = o.subpart === '406'
+    ? renderFlightSchoolProfile(o, st, stClass, valOr, engines, gMap, aMap)
+    : renderAirOperatorProfile(o, st, stClass, valOr, engines, gMap, aMap);
   $('modalBg').classList.add('open');
 };
 
