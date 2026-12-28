@@ -560,6 +560,20 @@ window.toggleCmp = id => {
   saveCmp(); renderCards();
 };
 
+const CAREER_CLICKS = JSON.parse(localStorage.getItem('canavjobs_clicks_v1') || '{}');
+window.trackCareerClick = id => {
+  CAREER_CLICKS[id] = (CAREER_CLICKS[id] || 0) + 1;
+  localStorage.setItem('canavjobs_clicks_v1', JSON.stringify(CAREER_CLICKS));
+};
+function buildCareerHref(o, isFTU){
+  if (o.careersUrl && /^https?:\/\//i.test(o.careersUrl)){
+    const sep = o.careersUrl.includes('?') ? '&' : '?';
+    return `${o.careersUrl}${sep}utm_source=canavjobs&utm_medium=directory`;
+  }
+  const q = isFTU ? `${o.name} flight school admissions Canada` : `${o.name} pilot careers Canada`;
+  return 'https://www.google.com/search?q=' + encodeURIComponent(q);
+}
+
 window.jumpToChiefPilot = id => {
   $('modalBg').classList.remove('open');
   document.querySelector('.nav button[data-view="cp"]').click();
@@ -597,7 +611,7 @@ function renderFlightSchoolProfile(o, st, stClass, valOr, engines, gMap, aMap){
     </div>
 
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
-      <a class="btn-ok" target="_blank" rel="noopener" href="${o.careersUrl || 'https://www.google.com/search?q=' + encodeURIComponent(o.name + ' flight school admissions Canada')}">${o.careersUrl ? 'Admissions / Apply ↗' : 'Find School Website ↗'}</a>
+      <a class="btn-ok" target="_blank" rel="noopener" href="${buildCareerHref(o, true)}" onclick="trackCareerClick('${o.id}')">${o.careersUrl ? 'Admissions / Apply ↗' : 'School Website / Apply ↗'}</a>
       <button class="btn" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Road-Trip Cart'}</button>
       <button class="btn-ghost" onclick="toggleCmp('${o.id}');openProfile('${o.id}')">${COMPARE.includes(o.id)?'✓ In Compare':'+ Compare'}</button>
       <a class="btn-ghost" target="_blank" rel="noopener" href="${gMap}">Google Maps ↗</a>
@@ -703,7 +717,7 @@ function renderAirOperatorProfile(o, st, stClass, valOr, engines, gMap, aMap){
     </div>
 
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
-      <a class="btn-ok" target="_blank" rel="noopener" href="${o.careersUrl || 'https://www.google.com/search?q=' + encodeURIComponent(o.name + ' pilot careers Canada')}">${o.careersUrl ? 'Careers / Apply ↗' : 'Find Careers / Apply ↗'}</a>
+      <a class="btn-ok" target="_blank" rel="noopener" href="${buildCareerHref(o, false)}" onclick="trackCareerClick('${o.id}')">${o.careersUrl ? 'Careers / Apply ↗' : 'Careers / Apply ↗'}</a>
       <button class="btn" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Road-Trip Cart'}</button>
       <button class="btn-ghost" onclick="toggleCmp('${o.id}');openProfile('${o.id}')">${COMPARE.includes(o.id)?'✓ In Compare':'+ Compare'}</button>
       <a class="btn-ghost" target="_blank" rel="noopener" href="${gMap}">Google Maps ↗</a>
