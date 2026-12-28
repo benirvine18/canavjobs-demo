@@ -899,7 +899,8 @@ function getEligibility(o){
   const has = r => (PILOT.ratings || []).includes(r);
   const hasCplOrAtpl = has('CPL') || has('ATPL') || tt >= 200;
   const hasIatraOrAtpl = has('IATRA') || has('ATPL');
-  const explicitFo = o.minHoursFo ? parseInt(String(o.minHoursFo).replace(/[^0-9]/g, ''), 10) : NaN;
+  const foMatch = o.minHoursFo != null ? String(o.minHoursFo).match(/(\d[\d,]*)/) : null;
+  const explicitFo = foMatch ? parseInt(foMatch[1].replace(/,/g, ''), 10) : NaN;
   const hasVerifiedMin = !isNaN(explicitFo) && explicitFo > 0;
 
   if (o.subpart === '406'){
