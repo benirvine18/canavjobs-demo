@@ -597,7 +597,8 @@ function renderFlightSchoolProfile(o, st, stClass, valOr, engines, gMap, aMap){
     </div>
 
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
-      <button class="btn-ok" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Add to Road-Trip Cart'}</button>
+      <a class="btn-ok" target="_blank" rel="noopener" href="${o.careersUrl || 'https://www.google.com/search?q=' + encodeURIComponent(o.name + ' flight school admissions Canada')}">${o.careersUrl ? 'Admissions / Apply ↗' : 'Find School Website ↗'}</a>
+      <button class="btn" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Road-Trip Cart'}</button>
       <button class="btn-ghost" onclick="toggleCmp('${o.id}');openProfile('${o.id}')">${COMPARE.includes(o.id)?'✓ In Compare':'+ Compare'}</button>
       <a class="btn-ghost" target="_blank" rel="noopener" href="${gMap}">Google Maps ↗</a>
       <a class="btn-ghost" target="_blank" rel="noopener" href="${aMap}">Apple Maps ↗</a>
@@ -702,7 +703,8 @@ function renderAirOperatorProfile(o, st, stClass, valOr, engines, gMap, aMap){
     </div>
 
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;">
-      <button class="btn-ok" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Add to Road-Trip Cart'}</button>
+      <a class="btn-ok" target="_blank" rel="noopener" href="${o.careersUrl || 'https://www.google.com/search?q=' + encodeURIComponent(o.name + ' pilot careers Canada')}">${o.careersUrl ? 'Careers / Apply ↗' : 'Find Careers / Apply ↗'}</a>
+      <button class="btn" onclick="toggleCart('${o.id}');openProfile('${o.id}')">${CART.includes(o.id)?'✓ In Road-Trip Cart':'+ Road-Trip Cart'}</button>
       <button class="btn-ghost" onclick="toggleCmp('${o.id}');openProfile('${o.id}')">${COMPARE.includes(o.id)?'✓ In Compare':'+ Compare'}</button>
       <a class="btn-ghost" target="_blank" rel="noopener" href="${gMap}">Google Maps ↗</a>
       <a class="btn-ghost" target="_blank" rel="noopener" href="${aMap}">Apple Maps ↗</a>
